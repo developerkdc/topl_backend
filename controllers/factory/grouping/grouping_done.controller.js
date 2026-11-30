@@ -2369,13 +2369,13 @@ export const download_excel_factory_grouping_done = catchAsync(
       },
     };
 
-    // const aggSkip = {
-    //   $skip: (parseInt(page) - 1) * parseInt(limit),
-    // };
+    const aggSkip = {
+      $skip: (parseInt(page) - 1) * parseInt(limit),
+    };
 
-    // const aggLimit = {
-    //   $limit: parseInt(limit),
-    // };
+    const aggLimit = {
+      $limit: parseInt(limit),
+    };
 
     const list_aggregate = [
       match_common_query,
@@ -2386,9 +2386,9 @@ export const download_excel_factory_grouping_done = catchAsync(
       aggUnwindCreatedUser,
       aggUnwindUpdatedUser,
       aggMatch,
-      // aggSort,
-      // aggSkip,
-      // aggLimit,
+      aggSort,
+      aggSkip,
+      aggLimit,
     ];
 
     const result =
@@ -2831,12 +2831,12 @@ export const download_excel_factory_grouping_history = catchAsync(
         [sortBy]: sort === 'desc' ? -1 : 1,
       },
     };
-    // const aggSkip = {
-    //   $skip: (parseInt(page) - 1) * parseInt(limit),
-    // };
-    // const aggLimit = {
-    //   $limit: parseInt(limit),
-    // };
+    const aggSkip = {
+      $skip: (parseInt(page) - 1) * parseInt(limit),
+    };
+    const aggLimit = {
+      $limit: parseInt(limit),
+    };
 
     const listAggregate = [
       aggGroupNoLookup,
@@ -2847,9 +2847,9 @@ export const download_excel_factory_grouping_history = catchAsync(
       aggUpdatedByUnwind,
       ...aggOrderRelatedData,
       aggMatch,
-      // aggSort,
-      // aggSkip,
-      // aggLimit,
+      aggSort,
+      aggSkip,
+      aggLimit,
     ]; // aggregation pipiline
 
     const grouping_history =
