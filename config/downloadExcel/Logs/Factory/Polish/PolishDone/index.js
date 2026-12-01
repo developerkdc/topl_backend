@@ -185,16 +185,25 @@ export const createFactoryPolishDoneExcel = async (newData, req, res) => {
 
       const creator = item.created_by ?? {};
       const updator = item.updated_by ?? {};
+      const resolvedProductType =
+        item.product_type
+        || pressing.product_type
+        || issue.product_type
+        || '';
 
       ws.addRow({
         /* original ---------------------------------------------------- */
         sr_no: item.sr_no,
         issued_from: issue.issued_from ?? '',
         issued_for: issue.issued_for ?? '',
-        product_type: pressing.product_type ?? '',
-        photo_no: firstGroup.photo_no ?? '',
-        group_no: pressing.group_no ?? '',
-        base_items: baseItems,
+        product_type: resolvedProductType,
+        photo_no:
+          orderItem.photo_number
+          ?? issue.grouping_details?.photo_no
+          ?? firstGroup.photo_no
+          ?? '',
+        group_no: pressing.group_no ?? firstGroup.group_no ?? '',
+        base_items: baseItems || firstGroup.item_name || '',
         item_sub_category: firstGroup.item_sub_category_name ?? '',
         issued_sheets: issue.issued_sheets ?? '',
         issued_sqm: issue.issued_sqm ?? '',
@@ -223,8 +232,7 @@ export const createFactoryPolishDoneExcel = async (newData, req, res) => {
         customer_name: order.owner_name ?? '',
         order_no: order.order_no ?? '',
         item_no: orderItem.item_no ?? '',
-        series_product: order.series_product ?? '',
-
+        series_product: order.series_product ?? resolvedProductType,
         polish_sheets: item.no_of_sheets ?? '',
         available_sheets: item.available_details?.no_of_sheets ?? '',
         polish_sqm: item.sqm ?? '',

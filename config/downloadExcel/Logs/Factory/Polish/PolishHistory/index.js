@@ -124,7 +124,7 @@ export const createFactoryPolishHistoryExcel = async (data, req, res) => {
       { header: 'Customer', key: 'customer', width: 22 },
       { header: 'Order No', key: 'order_no', width: 12 },
       { header: 'Item No', key: 'item_no', width: 12 },
-      { header: 'Series Product', key: 'series_product', width: 15 },
+      { header: 'Product Type', key: 'product_type', width: 15 },
       { header: 'Group No', key: 'group_no', width: 12 },
       { header: 'Photo No', key: 'photo_no', width: 12 },
       { header: 'Item Name', key: 'item_name', width: 22 },
@@ -157,21 +157,36 @@ export const createFactoryPolishHistoryExcel = async (data, req, res) => {
       const consumed = issue.pressing_done_consumed_items_details ?? [];
       const firstGrp = consumed?.[0]?.group_details?.[0] ?? {};
 
+      const polishDone =
+        polishing.polishing_done_details
+        ?? polishing.polish_done_details
+        ?? {};
+
       ws.addRow({
         sr_no: polishing.sr_no,
         issue_status: polishing.issue_status ?? '',
-        issued_for: issue.issued_for ?? '',
-        polish_date: toDate(polishing.polishing_date             /* top‑level */ ||
-          polishing.polish_date                /* damage key */ ||
-          polishing.polish_done_details?.polish_date),
+        issued_for: polishing.issued_for ?? issue.issued_for ?? '',
+        polish_date: toDate(
+          polishDone.polishing_date
+          || polishing.polishing_date
+          || polishing.polish_date
+        ),
 
-        order_date: toDate(order.orderDate),
-        customer: order.owner_name ?? '',
-        order_no: order.order_no ?? '',
-        item_no: orderItem.item_no ?? '',
-        series_product: order.series_product ?? '',
+        order_date: toDate(order.orderDate ?? polishing.order_details?.orderDate),
+        customer: order.owner_name ?? polishing.order_details?.owner_name ?? '',
+        order_no: order.order_no ?? polishing.order_details?.order_no ?? '',
+        item_no: orderItem.item_no ?? polishing.order_item_details?.item_no ?? '',
+        product_type:
+          polishing.product_type
+          || pressing.product_type
+          || issue.product_type
+          || '',
         group_no: firstGrp.group_no ?? '',
-        photo_no: firstGrp.photo_no ?? orderItem.photo_number ?? '',
+        photo_no:
+          issue.grouping_details?.photo_no
+          ?? firstGrp.photo_no
+          ?? orderItem.photo_number
+          ?? '',
         item_name: firstGrp.item_name ?? orderItem.item_name ?? '',
         item_sub_category: firstGrp.item_sub_category_name ?? orderItem.item_sub_category_name ?? '',
         length: pressing.length ?? orderItem.length ?? '',

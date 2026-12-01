@@ -554,6 +554,63 @@ export const download_excel_polishing_damage = catchAsync(async (req, res) => {
       preserveNullAndEmptyArrays: true,
     },
   };
+  const aggLookupPressingConsumed = {
+    $lookup: {
+      from: 'pressing_done_consumed_items_details',
+      localField: 'issue_for_polishing_details.pressing_details._id',
+      foreignField: 'pressing_done_details_id',
+      as: '_pressing_consumed_fallback',
+    },
+  };
+  const aggMergePressingConsumed = {
+    $addFields: {
+      'issue_for_polishing_details.pressing_done_consumed_items_details': {
+        $cond: {
+          if: {
+            $gt: [
+              {
+                $size: {
+                  $ifNull: [
+                    '$issue_for_polishing_details.pressing_done_consumed_items_details',
+                    [],
+                  ],
+                },
+              },
+              0,
+            ],
+          },
+          then:
+            '$issue_for_polishing_details.pressing_done_consumed_items_details',
+          else: '$_pressing_consumed_fallback',
+        },
+      },
+    },
+  };
+  const aggProjectPressingConsumed = {
+    $project: { _pressing_consumed_fallback: 0 },
+  };
+  const aggLookupPolishingHistory = {
+    $lookup: {
+      from: 'polishing_history_details',
+      let: { polishingDoneId: '$polishing_done_details._id' },
+      pipeline: [
+        {
+          $match: {
+            $expr: { $eq: ['$issued_item_id', '$$polishingDoneId'] },
+          },
+        },
+        { $sort: { updatedAt: -1, _id: -1 } },
+        { $limit: 1 },
+      ],
+      as: 'polishing_history_details',
+    },
+  };
+  const aggUnwindPolishingHistory = {
+    $unwind: {
+      path: '$polishing_history_details',
+      preserveNullAndEmptyArrays: true,
+    },
+  };
   const aggMatch = {
     $match: {
       ...match_query,
@@ -576,6 +633,11 @@ export const download_excel_polishing_damage = catchAsync(async (req, res) => {
     aggUnwindpolishingDoneDetails,
     aggLookUpIssueForpolishingDetails,
     aggUnwindIssueForpolishingDetails,
+    aggLookupPressingConsumed,
+    aggMergePressingConsumed,
+    aggProjectPressingConsumed,
+    aggLookupPolishingHistory,
+    aggUnwindPolishingHistory,
     aggCreatedByLookup,
     aggCreatedByUnwind,
     aggUpdatedByLookup,
@@ -587,7 +649,7 @@ export const download_excel_polishing_damage = catchAsync(async (req, res) => {
   ]; // aggregation pipiline
 
   const polishing_damage_list =
-    await polishing_damage_model.aggregate(listAggregate);
+    await polishing_damage_model.aggregate(listAggregate).allowDiskUse(true);
 
   await createFactoryPolishDamageExcel(polishing_damage_list, req, res);
 

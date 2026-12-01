@@ -824,6 +824,16 @@ export const download_excel_polishing_done = catchAsync(async (req, res) => {
       as: 'issue_for_polishing_details',
     },
   };
+
+   const aggLookUpDoneDetails = {
+    $lookup: {
+      from: 'polishing_done_details',
+      localField: 'issued_item_id',
+      foreignField: '_id',
+      as: 'polishing_done_details',
+    },
+  };
+
   const aggCreatedByLookup = {
     $lookup: {
       from: 'users',
@@ -885,6 +895,12 @@ export const download_excel_polishing_done = catchAsync(async (req, res) => {
       preserveNullAndEmptyArrays: true,
     },
   };
+  const aggDoneDetailsUnwind = {
+    $unwind: {
+      path: '$polishing_done_details',
+      preserveNullAndEmptyArrays: true,
+    },
+  };
   const aggMatch = {
     $match: {
       ...match_query,
@@ -904,6 +920,8 @@ export const download_excel_polishing_done = catchAsync(async (req, res) => {
 
   const listAggregate = [
     aggCommonMatch,
+    aggLookUpDoneDetails,
+    aggDoneDetailsUnwind,
     aggLookUpIssuedDetails,
     aggIssuedCncDetailsUnwind,
     aggCreatedByLookup,
@@ -911,9 +929,9 @@ export const download_excel_polishing_done = catchAsync(async (req, res) => {
     aggUpdatedByLookup,
     aggUpdatedByUnwind,
     aggMatch,
-    // aggSort,
-    // aggSkip,
-    // aggLimit,
+    aggSort,
+    aggSkip,
+    aggLimit,
   ]; // aggregation pipiline
 
   const polishing_done_list =
@@ -984,6 +1002,15 @@ export const download_excel_polishing_history = catchAsync(async (req, res) => {
     },
   };
 
+  const aggLookUpDoneDetails = {
+    $lookup: {
+      from: 'polishing_done_details',
+      localField: 'issued_item_id',
+      foreignField: '_id',
+      as: 'polishing_done_details',
+    },
+  };
+
   const aggCreatedByLookup = {
     $lookup: {
       from: 'users',
@@ -1044,6 +1071,12 @@ export const download_excel_polishing_history = catchAsync(async (req, res) => {
       preserveNullAndEmptyArrays: true,
     },
   };
+  const aggDoneDetailsUnwind = {
+    $unwind: {
+      path: '$polishing_done_details',
+      preserveNullAndEmptyArrays: true,
+    },
+  };
   const aggMatch = {
     $match: {
       ...match_query,
@@ -1054,15 +1087,10 @@ export const download_excel_polishing_history = catchAsync(async (req, res) => {
       [sortBy]: sort === 'desc' ? -1 : 1,
     },
   };
-  const aggSkip = {
-    $skip: (parseInt(page) - 1) * parseInt(limit),
-  };
-  const aggLimit = {
-    $limit: parseInt(limit),
-  };
 
   const listAggregate = [
-    // aggCommonMatch,
+    aggLookUpDoneDetails,
+    aggDoneDetailsUnwind,
     aggLookUpIssuedDetails,
     aggIssuedCncDetailsUnwind,
     aggCreatedByLookup,
@@ -1070,10 +1098,8 @@ export const download_excel_polishing_history = catchAsync(async (req, res) => {
     aggUpdatedByLookup,
     aggUpdatedByUnwind,
     aggMatch,
-    // aggSort,
-    // aggSkip,
-    // aggLimit,
-  ]; // aggregation pipiline
+    aggSort,
+  ]; // aggregation pipeline 
 
   const data = await polishing_history_model.aggregate(listAggregate);
   await createFactoryPolishHistoryExcel(data, req, res);

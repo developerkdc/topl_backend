@@ -195,9 +195,16 @@ export const createFactoryIssueForPolishExcel = async (newData, req, res) => {
         sr_no: item.sr_no,
         issued_from: item.issued_from,
         issued_for: item.issued_for,
-        product_type: pressing.product_type ?? '',
-        photo_no: firstGroup.photo_no ?? '',
-        group_no: pressing.group_no ?? '',
+        product_type:
+          item.product_type
+          || pressing.product_type
+          || '',
+        photo_no:
+          item.grouping_details?.photo_no
+          ?? orderItem.photo_number
+          ?? firstGroup.photo_no
+          ?? '',
+        group_no: pressing.group_no ?? firstGroup.group_no ?? '',
         base_items: baseItems,
         item_sub_category: firstGroup.item_sub_category_name ?? '',
         issued_sheets: item.issued_sheets,
@@ -226,7 +233,7 @@ export const createFactoryIssueForPolishExcel = async (newData, req, res) => {
         customer_name: order.owner_name ?? '',
         order_no: order.order_no ?? '',
         item_no: orderItem.item_no ?? '',
-        series_product: order.series_product ?? '',
+        series_product: order.series_product ?? item.product_type ?? pressing.product_type ?? '',
 
         available_sheets: item.available_details?.no_of_sheets ?? '',
         available_sqm: item.available_details?.sqm ?? '',

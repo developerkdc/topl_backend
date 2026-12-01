@@ -143,7 +143,7 @@ export const createFactoryIssueForBunitoExcel = async (newData, req, res) => {
       { header: 'Customer Name', key: 'customer_name', width: 20 },
       { header: 'Order No', key: 'order_no', width: 12 },
       { header: 'Item No', key: 'item_no', width: 12 },
-      { header: 'Series Product', key: 'series_product', width: 15 },
+      // { header: 'Series Product', key: 'series_product', width: 15 },
 
 
       /* product & base details ---------------------------------------- */
@@ -217,7 +217,7 @@ export const createFactoryIssueForBunitoExcel = async (newData, req, res) => {
         issued_from: item.issued_from ?? '',
         issued_for: item.issued_for ?? '',
         /* group details ------------------------------------------------ */
-        photo_no: group.photo_no ?? '',
+        photo_no: group.photo_no ?? item.grouping_details.photo_no ?? '',
         group_no: group.group_no ?? '',
         item_name: group.item_name ?? '',
         item_sub_category: group.item_sub_category_name ?? '',
@@ -227,7 +227,7 @@ export const createFactoryIssueForBunitoExcel = async (newData, req, res) => {
         customer_name: order.owner_name ?? '',
         order_no: order.order_no ?? '',
         item_no: orderItem.item_no ?? '',
-        series_product: order.series_product ?? '',
+        // series_product: order.series_product ?? '',
 
 
         /* product / base ---------------------------------------------- */

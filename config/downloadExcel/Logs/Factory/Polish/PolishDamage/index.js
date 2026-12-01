@@ -121,7 +121,7 @@ export const createFactoryPolishDamageExcel = async (newData, req, res) => {
       { header: 'Sr. No', key: 'sr_no', width: 8 },
       { header: 'Issued From', key: 'issued_from', width: 15 },
       { header: 'Issued For', key: 'issued_for', width: 15 },
-      { header: 'Issue Status', key: 'issue_status', width: 15 },
+      { header: 'Issue Status', key: 'issue_status', width: 15 }, 
 
       { header: 'polishing Date', key: 'polishing_date', width: 15 },
       { header: 'Order Date', key: 'order_date', width: 15 },   // 🆕
@@ -167,36 +167,59 @@ export const createFactoryPolishDamageExcel = async (newData, req, res) => {
     ];
     ws.getRow(1).eachCell(c => (c.font = { bold: true }));
     const toDate = d => (d ? new Date(d).toLocaleDateString() : '');
+    const unwrapDoc = val =>
+      (Array.isArray(val) ? val[0] : val) ?? {};
+    const namesFromConsumed = (rows, detailKey) =>
+      (Array.isArray(rows) ? rows : []).flatMap(row =>
+        (Array.isArray(row?.[detailKey]) ? row[detailKey] : [])
+          .map(d => d?.item_name)
+          .filter(Boolean)
+      );
 
 
     for (const item of Object.values(newData ?? {})) {
-      const issue = item.issue_for_polishing_details ?? {};
+      const issue = unwrapDoc(item.issue_for_polishing_details);
       const pressing = issue.pressing_details ?? {};
       const order = issue.order_details ?? {};
       const orderItem = issue.order_item_details ?? {};
-      const consumed = issue.pressing_done_consumed_items_details ?? [];
+      const consumed = Array.isArray(issue.pressing_done_consumed_items_details)
+        ? issue.pressing_done_consumed_items_details
+        : [];
       const firstGrp = consumed?.[0]?.group_details?.[0] ?? {};
-      const polishing = item.polishing_done_details ?? {};
+      const polishing = unwrapDoc(item.polishing_done_details);
+      const polishingHistory = unwrapDoc(item.polishing_history_details);
 
-      const baseItems = consumed.flatMap(p => p.base_details?.map(b => b.item_name) ?? []);
-      const faceItems = consumed.flatMap(p => p.face_details?.map(f => f.item_name) ?? []);
-      const groupItems = consumed.flatMap(p => p.group_details?.map(g => g.item_name) ?? []);
+      const baseItems = namesFromConsumed(consumed, 'base_details');
+      const faceItems = namesFromConsumed(consumed, 'face_details');
+      const groupItems = namesFromConsumed(consumed, 'group_details');
+      const issueStatus =
+        polishing.issue_status
+        ?? polishingHistory.issue_status
+        ?? '';
 
       ws.addRow({
         /* identifiers -------------------------------------------------- */
         sr_no: item.sr_no,
         issued_from: issue.issued_from ?? '',
         issued_for: issue.issued_for ?? '',
-        issue_status: item.issue_status ?? '',
+        issue_status: issueStatus,
 
         /* key dates ---------------------------------------------------- */
         polishing_date: toDate(polishing.polishing_date),
         order_date: toDate(order.orderDate),
 
         /* pressing info ------------------------------------------------ */
-        product_type: pressing.product_type ?? '',
-        group_no: pressing.group_no ?? '',
-        photo_no: firstGrp.photo_no ?? '',
+        product_type:
+          item.product_type
+          || pressing.product_type
+          || issue.product_type
+          || '',
+        group_no: pressing.group_no ?? firstGrp.group_no ?? '',
+        photo_no:
+          orderItem.photo_number
+          ?? issue.grouping_details?.photo_no
+          ?? firstGrp.photo_no
+          ?? '',
         item_name: firstGrp.item_name ?? '',
         item_sub_category: firstGrp.item_sub_category_name ?? '',
         pressing_id: pressing.pressing_id ?? '',
@@ -221,14 +244,19 @@ export const createFactoryPolishDamageExcel = async (newData, req, res) => {
         item_no: orderItem.item_no ?? '',
         order_category: order.order_category ?? '',
         customer_name: order.owner_name ?? '',
-        series_product: order.series_product ?? '',
-        series_product_code: pressing.series_product_code ?? '',
+        series_product:
+          order.series_product
+          || item.product_type
+          || pressing.product_type
+          || issue.product_type
+          || '',
+        series_product_code: pressing.series_product_code ?? item.series_code ?? '',
 
 
         /* lists -------------------------------------------------------- */
         flow_process: (pressing.flow_process ?? []).join(', '),
         base_items: baseItems.join(', '),
-        face_items: faceItems.join(', '),
+        face_items: (faceItems.length ? faceItems : groupItems).join(', '),
         group_items: groupItems.join(', '),
 
         created_by: item.created_by?.user_name ?? '',
