@@ -28,6 +28,75 @@ import { getIssueBreakdownForItem } from '../../../utils/getIssueBreakdown.js';
 import UserModel from '../../../database/schema/user.schema.js';
 import { runOptimizedPaginatedListing } from '../../../utils/pagination/runOptimizedPaginatedListing.js';
 
+const groupingDamageSourceMatch = {
+  $match: {
+    $or: [
+      { 'damage_entries.0': { $exists: true } },
+      { is_damaged: true },
+    ],
+  },
+};
+
+const groupingDamageUnwindEntries = {
+  $unwind: {
+    path: '$damage_entries',
+    preserveNullAndEmptyArrays: true,
+  },
+};
+
+const groupingDamageRowMatch = {
+  $match: {
+    $or: [
+      { 'damage_entries._id': { $exists: true, $ne: null } },
+      { is_damaged: true },
+    ],
+  },
+};
+
+const groupingDamageFlattenFields = {
+  $addFields: {
+    grouping_done_item_id: '$_id',
+    revert_id: {
+      $ifNull: ['$damage_entries._id', '$_id'],
+    },
+    no_of_sheets: {
+      $ifNull: ['$damage_entries.no_of_sheets', '$no_of_sheets'],
+    },
+    sqm: { $ifNull: ['$damage_entries.sqm', '$sqm'] },
+    amount: { $ifNull: ['$damage_entries.amount', '$amount'] },
+    issued_date: {
+      $ifNull: ['$damage_entries.issued_date', '$issued_date'],
+    },
+    created_by: {
+      $ifNull: ['$damage_entries.created_by', '$created_by'],
+    },
+    updated_by: {
+      $ifNull: ['$damage_entries.updated_by', '$updated_by'],
+    },
+    createdAt: {
+      $ifNull: ['$damage_entries.createdAt', '$createdAt'],
+    },
+    updatedAt: {
+      $ifNull: ['$damage_entries.updatedAt', '$updatedAt'],
+    },
+  },
+};
+
+const groupingDamageSetListId = {
+  $addFields: {
+    _id: '$revert_id',
+  },
+};
+
+const groupingDamageProjectCleanup = {
+  $project: {
+    damage_entries: 0,
+    revert_id: 0,
+    is_damaged: 0,
+    damaged_from_item_id: 0,
+  },
+};
+
 export const add_grouping_done = catchAsync(async (req, res, next) => {
   const session = await mongoose.startSession();
   session.startTransaction();
@@ -1709,11 +1778,6 @@ export const fetch_all_damaged_grouping_done_items = catchAsync(
 
     const filterData = dynamic_filter(filter);
 
-    const match_common_query = {
-      $match: {
-        is_damaged: true,
-      },
-    };
     const match_query = {
       ...search_query,
       ...filterData,
@@ -1799,8 +1863,17 @@ export const fetch_all_damaged_grouping_done_items = catchAsync(
       $limit: parseInt(limit),
     };
 
+    const damageListStages = [
+      groupingDamageSourceMatch,
+      groupingDamageUnwindEntries,
+      groupingDamageRowMatch,
+      groupingDamageFlattenFields,
+      groupingDamageSetListId,
+      groupingDamageProjectCleanup,
+    ];
+
     const list_aggregate = [
-      match_common_query,
+      ...damageListStages,
       aggLookupOtherDetails,
       aggUnwindOtherDetails,
       aggCreatedUserDetails,
@@ -1821,7 +1894,7 @@ export const fetch_all_damaged_grouping_done_items = catchAsync(
     };
 
     const count_total_docs = [
-      match_common_query,
+      ...damageListStages,
       aggLookupOtherDetails,
       aggUnwindOtherDetails,
       aggCreatedUserDetails,
@@ -1863,25 +1936,71 @@ export const add_grouping_done_damaged = catchAsync(async (req, res, next) => {
     if (!grouping_done_item_details) {
       throw new ApiError('Not data found', 400);
     }
+    const damageSheets = Number(req.body?.no_of_sheets);
     if (
-      grouping_done_item_details?.no_of_sheets !==
-      grouping_done_item_details?.available_details?.no_of_sheets
+      !Number.isFinite(damageSheets) ||
+      damageSheets <= 0 ||
+      !Number.isInteger(damageSheets)
     ) {
+      throw new ApiError('Invalid damage sheet quantity', StatusCodes.BAD_REQUEST);
+    }
+    const available =
+      grouping_done_item_details?.available_details?.no_of_sheets ?? 0;
+    if (damageSheets > available) {
       throw new ApiError(
-        `Cannot add to damage because some of item sheets already issued`,
-        400
+        'Damage quantity cannot exceed available sheets on this line',
+        StatusCodes.BAD_REQUEST
       );
     }
 
+    if (grouping_done_item_details?.is_damaged) {
+      throw new ApiError(
+        'This line is marked as damaged. Revert the existing damage before adding more.',
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
+    const available_details = grouping_done_item_details?.available_details ?? {};
+    const damage_sqm = Number(
+      (
+        grouping_done_item_details.length *
+        grouping_done_item_details.width *
+        damageSheets
+      ).toFixed(3)
+    );
+    const available_sqm = available_details?.sqm ?? 0;
+    const damage_amount =
+      available_sqm > 0
+        ? Number(
+            ((damage_sqm / available_sqm) * (available_details?.amount ?? 0)).toFixed(
+              2
+            )
+          )
+        : 0;
+
     const grouping_done_item_id = grouping_done_item_details?._id;
+    const damage_entry = {
+      no_of_sheets: damageSheets,
+      sqm: damage_sqm,
+      amount: damage_amount,
+      issued_date,
+      created_by: userDetails?._id,
+      updated_by: userDetails?._id,
+    };
+
     const update_grouping_done_damaged =
       await grouping_done_items_details_model.updateOne(
-        { _id: grouping_done_item_id },
+        { _id: grouping_done_item_id, is_damaged: false },
         {
+          $push: { damage_entries: damage_entry },
           $set: {
-            is_damaged: true,
-            issued_date: issued_date,
             updated_by: userDetails?._id,
+            issued_date,
+          },
+          $inc: {
+            'available_details.no_of_sheets': -damageSheets,
+            'available_details.sqm': -damage_sqm,
+            'available_details.amount': -damage_amount,
           },
         },
         { runValidators: true, session }
@@ -1910,7 +2029,8 @@ export const add_grouping_done_damaged = catchAsync(async (req, res, next) => {
             updated_by: userDetails?._id,
             issued_date: issued_date,
           },
-        }
+        },
+        { session }
       );
 
     if (update_grouping_done_other_details.matchedCount <= 0) {
@@ -1925,7 +2045,7 @@ export const add_grouping_done_damaged = catchAsync(async (req, res, next) => {
     const response = new ApiResponse(
       StatusCodes.OK,
       'Add to damaged successfully',
-      update_grouping_done_damaged
+      { grouping_done_item_id }
     );
 
     await session.commitTransaction();
@@ -1949,52 +2069,140 @@ export const revert_grouping_done_damaged = catchAsync(
         throw new ApiError('Invalid ID', StatusCodes.NOT_FOUND);
       }
 
-      const grouping_done_item_details = await grouping_done_items_details_model
+      const entryObjectId = mongoose.Types.ObjectId.createFromHexString(id);
+
+      const parent_with_entry = await grouping_done_items_details_model
         .findOne({
-          _id: id,
-          is_damaged: true,
+          'damage_entries._id': entryObjectId,
         })
+        .session(session)
         .lean();
 
-      if (!grouping_done_item_details) {
-        throw new ApiError('Not data found', 400);
-      }
+      let revert_result;
+      let grouping_done_other_details_id;
+      let source_grouping_item_id;
 
-      const grouping_done_item_id = grouping_done_item_details?._id;
-
-      const update_grouping_done_damaged =
-        await grouping_done_items_details_model.updateOne(
-          { _id: grouping_done_item_id, is_damaged: true },
-          {
-            $set: {
-              is_damaged: false,
-              updated_by: userDetails?._id,
-            },
-          },
-          { runValidators: true, session }
+      if (parent_with_entry) {
+        const damage_entry = parent_with_entry.damage_entries?.find(
+          (entry) => String(entry?._id) === String(entryObjectId)
         );
 
-      if (update_grouping_done_damaged.matchedCount <= 0) {
-        throw new ApiError('Failed to find grouping done', 400);
-      }
-      if (
-        !update_grouping_done_damaged.acknowledged ||
-        update_grouping_done_damaged.modifiedCount <= 0
-      ) {
-        throw new ApiError('Failed to update grouping done to damaged', 400);
+        if (!damage_entry) {
+          throw new ApiError('Damage entry not found', StatusCodes.NOT_FOUND);
+        }
+
+        source_grouping_item_id = parent_with_entry._id;
+        grouping_done_other_details_id =
+          parent_with_entry.grouping_done_other_details_id;
+
+        revert_result = await grouping_done_items_details_model.updateOne(
+          { _id: source_grouping_item_id },
+          {
+            $pull: { damage_entries: { _id: entryObjectId } },
+            $set: {
+              updated_by: userDetails?._id,
+            },
+            $inc: {
+              'available_details.no_of_sheets': damage_entry.no_of_sheets,
+              'available_details.sqm': damage_entry.sqm,
+              'available_details.amount': damage_entry.amount,
+            },
+          },
+          { session }
+        );
+
+        if (revert_result.matchedCount <= 0) {
+          throw new ApiError('Failed to find grouping done', 400);
+        }
+        if (!revert_result.acknowledged || revert_result.modifiedCount <= 0) {
+          throw new ApiError('Failed to revert damage entry', 400);
+        }
+      } else {
+        const grouping_done_item_details =
+          await grouping_done_items_details_model
+            .findOne({
+              _id: id,
+              is_damaged: true,
+            })
+            .session(session)
+            .lean();
+
+        if (!grouping_done_item_details) {
+          const clone_row = await grouping_done_items_details_model
+            .findOne({
+              _id: id,
+              is_damaged: true,
+              damaged_from_item_id: { $ne: null },
+            })
+            .session(session)
+            .lean();
+
+          if (clone_row) {
+            const parent_item_id = clone_row.damaged_from_item_id;
+            const restore_sheets =
+              clone_row?.available_details?.no_of_sheets ?? 0;
+            const restore_sqm = clone_row?.available_details?.sqm ?? 0;
+            const restore_amount = clone_row?.available_details?.amount ?? 0;
+
+            revert_result = await grouping_done_items_details_model.updateOne(
+              { _id: parent_item_id, is_damaged: false },
+              {
+                $set: { updated_by: userDetails?._id },
+                $inc: {
+                  'available_details.no_of_sheets': restore_sheets,
+                  'available_details.sqm': restore_sqm,
+                  'available_details.amount': restore_amount,
+                },
+              },
+              { session }
+            );
+
+            await grouping_done_items_details_model.deleteOne(
+              { _id: clone_row._id, is_damaged: true },
+              { session }
+            );
+
+            grouping_done_other_details_id =
+              clone_row.grouping_done_other_details_id;
+            source_grouping_item_id = parent_item_id;
+          } else {
+            throw new ApiError('Not data found', 400);
+          }
+        } else {
+          source_grouping_item_id = grouping_done_item_details._id;
+          grouping_done_other_details_id =
+            grouping_done_item_details.grouping_done_other_details_id;
+
+          revert_result = await grouping_done_items_details_model.updateOne(
+            { _id: source_grouping_item_id, is_damaged: true },
+            {
+              $set: {
+                is_damaged: false,
+                updated_by: userDetails?._id,
+              },
+            },
+            { runValidators: true, session }
+          );
+
+          if (revert_result.matchedCount <= 0) {
+            throw new ApiError('Failed to find grouping done', 400);
+          }
+          if (!revert_result.acknowledged || revert_result.modifiedCount <= 0) {
+            throw new ApiError('Failed to update grouping done to damaged', 400);
+          }
+        }
       }
 
-      const grouping_done_other_details_id =
-        grouping_done_item_details?.grouping_done_other_details_id;
       const isGroupingDoneOtherDetailsEditable =
         await grouping_done_items_details_model
           .find({
-            _id: { $ne: grouping_done_item_id },
+            _id: { $ne: source_grouping_item_id },
             grouping_done_other_details_id: grouping_done_other_details_id,
             $expr: {
               $ne: ['$no_of_sheets', '$available_details.no_of_sheets'],
             },
           })
+          .session(session)
           .lean();
 
       if (
@@ -2031,7 +2239,7 @@ export const revert_grouping_done_damaged = catchAsync(
       const response = new ApiResponse(
         StatusCodes.OK,
         'Revert Damaged successfully',
-        update_grouping_done_damaged
+        revert_result
       );
 
       await session.commitTransaction();
@@ -2466,11 +2674,6 @@ export const download_excel_factory_grouping_damage = catchAsync(
 
     const filterData = dynamic_filter(filter);
 
-    const match_common_query = {
-      $match: {
-        is_damaged: true,
-      },
-    };
     const match_query = {
       ...search_query,
       ...filterData,
@@ -2544,20 +2747,18 @@ export const download_excel_factory_grouping_damage = catchAsync(
         preserveNullAndEmptyArrays: true,
       },
     };
-    const aggSort = {
-      $sort: {
-        [sortBy]: sort === 'desc' ? -1 : 1,
-      },
-    };
-    // const aggSkip = {
-    //   $skip: (parseInt(page) - 1) * parseInt(limit),
-    // };
-    // const aggLimit = {
-    //   $limit: parseInt(limit),
-    // };
+
+    const damageListStages = [
+      groupingDamageSourceMatch,
+      groupingDamageUnwindEntries,
+      groupingDamageRowMatch,
+      groupingDamageFlattenFields,
+      groupingDamageSetListId,
+      groupingDamageProjectCleanup,
+    ];
 
     const list_aggregate = [
-      match_common_query,
+      ...damageListStages,
       aggLookupOtherDetails,
       aggUnwindOtherDetails,
       aggCreatedUserDetails,
@@ -2565,9 +2766,6 @@ export const download_excel_factory_grouping_damage = catchAsync(
       aggUnwindCreatedUser,
       aggUnwindUpdatedUser,
       aggMatch,
-      // aggSort,
-      // aggSkip,
-      // aggLimit,
     ];
 
     const result =

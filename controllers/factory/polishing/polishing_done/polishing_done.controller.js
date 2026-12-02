@@ -1082,10 +1082,56 @@ export const download_excel_polishing_history = catchAsync(async (req, res) => {
       ...match_query,
     },
   };
+
+  const orderItems = [
+    {
+      $lookup: {
+        from: 'orders',
+        localField: 'order_id',
+        foreignField: '_id',
+        as: 'order_details',
+      },
+    },
+    {
+      $lookup: {
+        from: 'series_product_order_item_details',
+        localField: 'order_item_id',
+        foreignField: '_id',
+        as: 'series_items',
+      },
+    },
+    {
+      $lookup: {
+        from: 'decorative_order_item_details',
+        localField: 'order_item_id',
+        foreignField: '_id',
+        as: 'decorative_items',
+      },
+    },
+    {
+      $addFields: {
+        order_item_details: {
+          $cond: {
+            if: { $gt: [{ $size: '$series_items' }, 0] },
+            then: { $arrayElemAt: ['$series_items', 0] },
+            else: { $arrayElemAt: ['$decorative_items', 0] },
+          },
+        },
+        order_details: { $arrayElemAt: ['$order_details', 0] },
+      },
+    },
+  ];
+
   const aggSort = {
     $sort: {
       [sortBy]: sort === 'desc' ? -1 : 1,
     },
+  };
+  const aggSkip = {
+    $skip: (parseInt(page) - 1) * parseInt(limit),
+  };
+  const aggLimit = {
+    $limit: parseInt(limit),
   };
 
   const listAggregate = [
@@ -1098,8 +1144,11 @@ export const download_excel_polishing_history = catchAsync(async (req, res) => {
     aggUpdatedByLookup,
     aggUpdatedByUnwind,
     aggMatch,
+    ...orderItems,
     aggSort,
-  ]; // aggregation pipeline 
+    aggSkip,
+    aggLimit,
+  ]; // aggregation pipeline
 
   const data = await polishing_history_model.aggregate(listAggregate);
   await createFactoryPolishHistoryExcel(data, req, res);

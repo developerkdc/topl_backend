@@ -102,8 +102,6 @@
 //   }
 // };
 
-
-
 import exceljs from 'exceljs';
 import ApiError from '../../../../../../utils/errors/apiError.js';
 
@@ -112,7 +110,7 @@ export const createFactoryPolishHistoryExcel = async (data, req, res) => {
     /* 1️⃣  Workbook / sheet ----------------------------------------- */
     const wb = new exceljs.Workbook();
     const ws = wb.addWorksheet('Factory Polish History');
-    const toDate = d => (d ? new Date(d).toLocaleDateString('en-GB') : '');
+    const toDate = (d) => (d ? new Date(d).toLocaleDateString('en-GB') : '');
 
     /* 2️⃣  Columns – ONLY the ones the UI shows ---------------------- */
     ws.columns = [
@@ -143,55 +141,64 @@ export const createFactoryPolishHistoryExcel = async (data, req, res) => {
       { header: 'Created At', key: 'created_at', width: 15 },
       { header: 'Updated At', key: 'updated_at', width: 15 },
     ];
-    ws.getRow(1).eachCell(c => (c.font = { bold: true }));
+    ws.getRow(1).eachCell((c) => (c.font = { bold: true }));
 
     /* 3️⃣  Rows ------------------------------------------------------- */
     for (const polishing of Object.values(data ?? {})) {
       /* robust path fallbacks – handle either key variant ------------- */
-      const issue = polishing.issue_for_polishing_details
-        ?? polishing.issue_for_polish_details
-        ?? {};
+      const issue =
+        polishing.issue_for_polishing_details ??
+        polishing.issue_for_polish_details ??
+        {};
       const pressing = issue.pressing_details ?? {};
-      const order = issue.order_details ?? {};
-      const orderItem = issue.order_item_details ?? {};
+      const issueOrder = issue.order_details ?? {};
+      const rootOrder = polishing.order_details ?? {};
+      const issueOrderItem = issue.order_item_details ?? {};
+      const rootOrderItem = polishing.order_item_details ?? {};
       const consumed = issue.pressing_done_consumed_items_details ?? [];
       const firstGrp = consumed?.[0]?.group_details?.[0] ?? {};
 
       const polishDone =
-        polishing.polishing_done_details
-        ?? polishing.polish_done_details
-        ?? {};
+        polishing.polishing_done_details ?? polishing.polish_done_details ?? {};
 
       ws.addRow({
         sr_no: polishing.sr_no,
         issue_status: polishing.issue_status ?? '',
         issued_for: polishing.issued_for ?? issue.issued_for ?? '',
         polish_date: toDate(
-          polishDone.polishing_date
-          || polishing.polishing_date
-          || polishing.polish_date
+          polishDone.polishing_date ||
+            polishing.polishing_date ||
+            polishing.polish_date
         ),
 
-        order_date: toDate(order.orderDate ?? polishing.order_details?.orderDate),
-        customer: order.owner_name ?? polishing.order_details?.owner_name ?? '',
-        order_no: order.order_no ?? polishing.order_details?.order_no ?? '',
-        item_no: orderItem.item_no ?? polishing.order_item_details?.item_no ?? '',
+        order_date: toDate(
+          issueOrder.orderDate || rootOrder.orderDate
+        ),
+        customer:
+          issueOrder.owner_name || rootOrder.owner_name || '',
+        order_no: issueOrder.order_no || rootOrder.order_no || '',
+        item_no: issueOrderItem.item_no || rootOrderItem.item_no || '',
         product_type:
-          polishing.product_type
-          || pressing.product_type
-          || issue.product_type
-          || '',
+          polishing.product_type ||
+          pressing.product_type ||
+          issue.product_type ||
+          '',
         group_no: firstGrp.group_no ?? '',
         photo_no:
-          issue.grouping_details?.photo_no
-          ?? firstGrp.photo_no
-          ?? orderItem.photo_number
-          ?? '',
-        item_name: firstGrp.item_name ?? orderItem.item_name ?? '',
-        item_sub_category: firstGrp.item_sub_category_name ?? orderItem.item_sub_category_name ?? '',
-        length: pressing.length ?? orderItem.length ?? '',
-        width: pressing.width ?? orderItem.width ?? '',
-        thickness: pressing.thickness ?? orderItem.thickness ?? '',
+          issue.grouping_details?.photo_no ||
+          rootOrderItem.photo_number ||
+          issueOrderItem.photo_number ||
+          firstGrp.photo_no ||
+          '',
+        item_name: firstGrp.item_name ?? rootOrderItem.item_name ?? issueOrderItem.item_name ?? '',
+        item_sub_category:
+          firstGrp.item_sub_category_name ??
+          rootOrderItem.item_sub_category_name ??
+          issueOrderItem.item_sub_category_name ??
+          '',
+        length: pressing.length ?? rootOrderItem.length ?? issueOrderItem.length ?? '',
+        width: pressing.width ?? rootOrderItem.width ?? issueOrderItem.width ?? '',
+        thickness: pressing.thickness ?? rootOrderItem.thickness ?? issueOrderItem.thickness ?? '',
 
         issued_sheets: issue.issued_sheets ?? '',
         polish_sheets: polishing.no_of_sheets ?? '',
@@ -202,19 +209,24 @@ export const createFactoryPolishHistoryExcel = async (data, req, res) => {
         polish_amount: (polishing.amount ?? '').toString(),
 
         created_by: polishing.created_by?.user_name ?? '',
-        updated_by: polishing.updated_by?.user_name
-          ?? polishing.updated_user_details?.user_name
-          ?? '',
+        updated_by:
+          polishing.updated_by?.user_name ??
+          polishing.updated_user_details?.user_name ??
+          '',
         created_at: toDate(polishing.createdAt),
         updated_at: toDate(polishing.updatedAt),
       });
     }
 
     /* 4️⃣  Stream the file ------------------------------------------- */
-    res.setHeader('Content-Type',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition',
-      'attachment; filename=Factory_Polish_History.xlsx');
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename=Factory_Polish_History.xlsx'
+    );
     await wb.xlsx.write(res);
     res.status(200).end();
   } catch (err) {
