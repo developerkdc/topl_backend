@@ -2106,6 +2106,75 @@ const normalizeModule = (moduleName) => {
   return DASHBOARD_MODULES.includes(value) ? value : 'ALL';
 };
 
+const buildWastageByProcess = (rows = []) => {
+  const toUnitLabel = (unit) => String(unit || 'units').toUpperCase();
+  const roundQuantityByUnit = (value, unit) => {
+    const normalizedUnit = toUnitLabel(unit);
+    const precision = ['SQM', 'CMT'].includes(normalizedUnit) ? 3 : 2;
+    return Number(Number(value || 0).toFixed(precision));
+  };
+  const damageByStageRows = rows.reduce((map, row) => {
+    const stageKey = String(row?.stage || '').toUpperCase();
+    if (!stageKey) return map;
+
+    if (!map.has(stageKey)) {
+      map.set(stageKey, {
+        stage: stageKey,
+        unit: toUnitLabel(row?.unit),
+        wasteQty: 0,
+        damageQty: 0,
+        issuedQty: 0,
+        damageAmount: 0,
+      });
+    }
+
+    const current = map.get(stageKey);
+    current.wasteQty += Number(row?.wasteQty || 0);
+    current.damageQty += Number(row?.damageQty || 0);
+    current.issuedQty = Math.max(
+      current.issuedQty,
+      Number(row?.issuedQty || 0)
+    );
+    current.damageAmount += Number(row?.damageAmount || 0);
+
+    if (!current.unit || current.unit === 'UNITS') {
+      current.unit = toUnitLabel(row?.unit);
+    }
+
+    return map;
+  }, new Map());
+
+  return FACTORY_SUBMODULE_CARD_SPECS.map((spec) => {
+    const stageKey = String(spec.sourceStage || spec.key || '').toUpperCase();
+    const row = damageByStageRows.get(stageKey);
+    const unitLabel = row?.unit || '--';
+    const wasteQty = roundQuantityByUnit(row?.wasteQty || 0, unitLabel);
+    const damageQty = roundQuantityByUnit(row?.damageQty || 0, unitLabel);
+    const issuedQty = roundQuantityByUnit(row?.issuedQty || 0, unitLabel);
+    const wastageQty = roundQuantityByUnit(
+      Number(row?.wasteQty || 0) + Number(row?.damageQty || 0),
+      unitLabel
+    );
+    const totalLoss = Number(wasteQty || 0) + Number(damageQty || 0);
+    const lossPercentage =
+      issuedQty > 0 ? round2((totalLoss / issuedQty) * 100) : 0;
+    const stageLabel = spec.label || formatStageLabel(stageKey);
+
+    return {
+      stage: stageKey,
+      process: stageLabel,
+      unit: unitLabel,
+      wastageQty,
+      wasteQty,
+      damageQty,
+      issuedQty,
+      damageAmount: round2(row?.damageAmount || 0),
+      wastePercentage: lossPercentage,
+      label: `${stageLabel} - ${lossPercentage}% (${unitLabel})`,
+    };
+  });
+};
+
 export const fetchDashboardAnalyticsData = async (query = {}) => {
   const { fromDate, toDate } = resolveRange(query);
   const { fromDate: monthFromDate, toDate: monthToDate } =
@@ -2141,6 +2210,30 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     itemName: wastageItemNameFilter,
   };
   const hasWastageItemFilter = Boolean(wastageItemNameFilter);
+
+  if (String(query?.wastageOnly || '').toLowerCase() === 'true') {
+    const damageWastage = await aggregateDamageWastageByStage({
+      fromDate,
+      toDate,
+      wastageFilters,
+    });
+    const selectedProcessStage = dashboardFilters.processStage;
+    const filteredRows = damageWastage.byStage.filter(
+      (row) =>
+        !selectedProcessStage ||
+        String(row?.stage || '').toUpperCase() === selectedProcessStage
+    );
+
+    return {
+      status: 'success',
+      result: {
+        charts: {
+          wastageByProcess: buildWastageByProcess(filteredRows),
+        },
+      },
+    };
+  }
+
   const inventorySupplierMatches = includeInventory
     ? await buildInventorySourceSupplierMatches({
         sources: inventorySources,
@@ -3701,77 +3794,11 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     (a, b) => Number(b.damageAmount || 0) - Number(a.damageAmount || 0)
   );
 
-  const toUnitLabel = (unit) => String(unit || 'units').toUpperCase();
-  const roundQuantityByUnit = (value, unit) => {
-    const normalizedUnit = toUnitLabel(unit);
-    const precision = ['SQM', 'CMT'].includes(normalizedUnit) ? 3 : 2;
-    return Number(Number(value || 0).toFixed(precision));
-  };
-
-  const damageByStageRows = filteredDamageByStageForWastageGraph.reduce(
-    (map, row) => {
-      const stageKey = String(row?.stage || '').toUpperCase();
-      if (!stageKey) return map;
-
-      if (!map.has(stageKey)) {
-        map.set(stageKey, {
-          stage: stageKey,
-          unit: toUnitLabel(row?.unit),
-          wasteQty: 0,
-          damageQty: 0,
-          issuedQty: 0,
-          damageAmount: 0,
-        });
-      }
-
-      const current = map.get(stageKey);
-      current.wasteQty += Number(row?.wasteQty || 0);
-      current.damageQty += Number(row?.damageQty || 0);
-      current.issuedQty = Math.max(
-        current.issuedQty,
-        Number(row?.issuedQty || 0)
-      );
-      current.damageAmount += Number(row?.damageAmount || 0);
-
-      if (!current.unit || current.unit === 'UNITS') {
-        current.unit = toUnitLabel(row?.unit);
-      }
-
-      return map;
-    },
-    new Map()
+  const wastageByProcess = buildWastageByProcess(
+    filteredDamageByStageForWastageGraph
   );
 
-  const wastageByProcess = FACTORY_SUBMODULE_CARD_SPECS.map((spec) => {
-    const stageKey = String(spec.sourceStage || spec.key || '').toUpperCase();
-    const row = damageByStageRows.get(stageKey);
-    const unitLabel = row?.unit || '--';
-    const wasteQty = roundQuantityByUnit(row?.wasteQty || 0, unitLabel);
-    const damageQty = roundQuantityByUnit(row?.damageQty || 0, unitLabel);
-    const issuedQty = roundQuantityByUnit(row?.issuedQty || 0, unitLabel);
-    const wastageQty = roundQuantityByUnit(
-      Number(row?.wasteQty || 0) + Number(row?.damageQty || 0),
-      unitLabel
-    );
-    const totalLoss = Number(wasteQty || 0) + Number(damageQty || 0);
-    const lossPercentage =
-      issuedQty > 0 ? round2((totalLoss / issuedQty) * 100) : 0;
-    const stageLabel = spec.label || formatStageLabel(stageKey);
-
-    return {
-      stage: stageKey,
-      process: stageLabel,
-      unit: unitLabel,
-      wastageQty,
-      wasteQty,
-      damageQty,
-      issuedQty,
-      damageAmount: round2(row?.damageAmount || 0),
-      wastePercentage: lossPercentage,
-      label: `${stageLabel} - ${lossPercentage}% (${unitLabel})`,
-    };
-  });
-
+  const toUnitLabel = (unit) => String(unit || 'units').toUpperCase();
   const wastageByUnit = [
     ...filteredDamageByStageForWastageGraph
       .reduce((map, row) => {
