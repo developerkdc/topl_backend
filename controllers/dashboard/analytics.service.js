@@ -81,7 +81,10 @@ const INVENTORY_SOURCES = [
       $ifNull: ['$available_amount', { $ifNull: ['$amount', 0] }],
     },
     qtyExpr: {
-      $ifNull: ['$available_sqm', { $ifNull: ['$available_number_of_leaves', 0] }],
+      $ifNull: [
+        '$available_sqm',
+        { $ifNull: ['$available_number_of_leaves', 0] },
+      ],
     },
     qtyBreakdown: {
       sqm: { $ifNull: ['$available_sqm', 0] },
@@ -90,7 +93,10 @@ const INVENTORY_SOURCES = [
     inwardQtyBreakdown: {
       sqm: { $ifNull: ['$total_sq_meter', { $ifNull: ['$available_sqm', 0] }] },
       leaves: {
-        $ifNull: ['$number_of_leaves', { $ifNull: ['$available_number_of_leaves', 0] }],
+        $ifNull: [
+          '$number_of_leaves',
+          { $ifNull: ['$available_number_of_leaves', 0] },
+        ],
       },
     },
     activeMatch: {
@@ -122,7 +128,9 @@ const INVENTORY_SOURCES = [
     amountExpr: {
       $ifNull: ['$available_amount', { $ifNull: ['$amount', 0] }],
     },
-    qtyExpr: { $ifNull: ['$available_sqm', { $ifNull: ['$available_sheets', 0] }] },
+    qtyExpr: {
+      $ifNull: ['$available_sqm', { $ifNull: ['$available_sheets', 0] }],
+    },
     qtyBreakdown: {
       sqm: { $ifNull: ['$available_sqm', 0] },
       sheets: { $ifNull: ['$available_sheets', 0] },
@@ -160,14 +168,18 @@ const INVENTORY_SOURCES = [
     amountExpr: {
       $ifNull: ['$available_amount', { $ifNull: ['$amount', 0] }],
     },
-    qtyExpr: { $ifNull: ['$available_sqm', { $ifNull: ['$available_sheets', 0] }] },
+    qtyExpr: {
+      $ifNull: ['$available_sqm', { $ifNull: ['$available_sheets', 0] }],
+    },
     qtyBreakdown: {
       sqm: { $ifNull: ['$available_sqm', 0] },
       sheets: { $ifNull: ['$available_sheets', 0] },
     },
     inwardQtyBreakdown: {
       sqm: { $ifNull: ['$total_sq_meter', { $ifNull: ['$available_sqm', 0] }] },
-      sheets: { $ifNull: ['$no_of_sheet', { $ifNull: ['$available_sheets', 0] }] },
+      sheets: {
+        $ifNull: ['$no_of_sheet', { $ifNull: ['$available_sheets', 0] }],
+      },
     },
     activeMatch: {
       available_sheets: { $ne: 0 },
@@ -198,14 +210,18 @@ const INVENTORY_SOURCES = [
     amountExpr: {
       $ifNull: ['$available_amount', { $ifNull: ['$amount', 0] }],
     },
-    qtyExpr: { $ifNull: ['$available_sqm', { $ifNull: ['$available_sheets', 0] }] },
+    qtyExpr: {
+      $ifNull: ['$available_sqm', { $ifNull: ['$available_sheets', 0] }],
+    },
     qtyBreakdown: {
       sqm: { $ifNull: ['$available_sqm', 0] },
       sheets: { $ifNull: ['$available_sheets', 0] },
     },
     inwardQtyBreakdown: {
       sqm: { $ifNull: ['$total_sq_meter', { $ifNull: ['$available_sqm', 0] }] },
-      sheets: { $ifNull: ['$number_of_sheets', { $ifNull: ['$available_sheets', 0] }] },
+      sheets: {
+        $ifNull: ['$number_of_sheets', { $ifNull: ['$available_sheets', 0] }],
+      },
     },
     activeMatch: {
       available_sheets: { $ne: 0 },
@@ -236,14 +252,18 @@ const INVENTORY_SOURCES = [
     amountExpr: {
       $ifNull: ['$available_amount', { $ifNull: ['$amount', 0] }],
     },
-    qtyExpr: { $ifNull: ['$available_sqm', { $ifNull: ['$available_sheets', 0] }] },
+    qtyExpr: {
+      $ifNull: ['$available_sqm', { $ifNull: ['$available_sheets', 0] }],
+    },
     qtyBreakdown: {
       sqm: { $ifNull: ['$available_sqm', 0] },
       sheets: { $ifNull: ['$available_sheets', 0] },
     },
     inwardQtyBreakdown: {
       sqm: { $ifNull: ['$total_sq_meter', { $ifNull: ['$available_sqm', 0] }] },
-      sheets: { $ifNull: ['$number_of_sheets', { $ifNull: ['$available_sheets', 0] }] },
+      sheets: {
+        $ifNull: ['$number_of_sheets', { $ifNull: ['$available_sheets', 0] }],
+      },
     },
     activeMatch: {
       available_sqm: { $ne: 0 },
@@ -274,14 +294,24 @@ const INVENTORY_SOURCES = [
     amountExpr: {
       $ifNull: ['$available_amount', { $ifNull: ['$amount', 0] }],
     },
-    qtyExpr: { $ifNull: ['$available_sqm', { $ifNull: ['$available_number_of_roll', 0] }] },
+    qtyExpr: {
+      $ifNull: [
+        '$available_sqm',
+        { $ifNull: ['$available_number_of_roll', 0] },
+      ],
+    },
     qtyBreakdown: {
       sqm: { $ifNull: ['$available_sqm', 0] },
       rolls: { $ifNull: ['$available_number_of_roll', 0] },
     },
     inwardQtyBreakdown: {
       sqm: { $ifNull: ['$total_sq_meter', { $ifNull: ['$available_sqm', 0] }] },
-      rolls: { $ifNull: ['$number_of_roll', { $ifNull: ['$available_number_of_roll', 0] }] },
+      rolls: {
+        $ifNull: [
+          '$number_of_roll',
+          { $ifNull: ['$available_number_of_roll', 0] },
+        ],
+      },
     },
     activeMatch: {
       available_sqm: { $ne: 0 },
@@ -303,7 +333,9 @@ const INVENTORY_SOURCES = [
       quantity: { $ifNull: ['$issued_quantity', 0] },
       units: { $ifNull: ['$issued_quantity', 0] },
     },
-    inwardAmountExpr: { $ifNull: ['$amount', { $ifNull: ['$available_amount', 0] }] },
+    inwardAmountExpr: {
+      $ifNull: ['$amount', { $ifNull: ['$available_amount', 0] }],
+    },
     snapshotAmountExpr: {
       $ifNull: ['$available_amount', { $ifNull: ['$amount', 0] }],
     },
@@ -319,13 +351,27 @@ const INVENTORY_SOURCES = [
       quantity: {
         $ifNull: [
           '$total_quantity',
-          { $ifNull: ['$received_quantity', { $ifNull: ['$quantity', { $ifNull: ['$available_quantity', 0] }] }] },
+          {
+            $ifNull: [
+              '$received_quantity',
+              {
+                $ifNull: ['$quantity', { $ifNull: ['$available_quantity', 0] }],
+              },
+            ],
+          },
         ],
       },
       units: {
         $ifNull: [
           '$total_quantity',
-          { $ifNull: ['$received_quantity', { $ifNull: ['$quantity', { $ifNull: ['$available_quantity', 0] }] }] },
+          {
+            $ifNull: [
+              '$received_quantity',
+              {
+                $ifNull: ['$quantity', { $ifNull: ['$available_quantity', 0] }],
+              },
+            ],
+          },
         ],
       },
     },
@@ -428,8 +474,12 @@ const WIP_STAGES = [
     collection: 'issue_for_dressing',
     dateField: 'createdAt',
     baseMatch: { is_dressing_done: false },
-    amountExpr: { $ifNull: ['$available_details.amount', { $ifNull: ['$amount', 0] }] },
-    qtySqmExpr: { $ifNull: ['$available_details.sqm', { $ifNull: ['$sqm', 0] }] },
+    amountExpr: {
+      $ifNull: ['$available_details.amount', { $ifNull: ['$amount', 0] }],
+    },
+    qtySqmExpr: {
+      $ifNull: ['$available_details.sqm', { $ifNull: ['$sqm', 0] }],
+    },
     qtyUnitsExpr: {
       $ifNull: ['$available_no_of_leaves', { $ifNull: ['$no_of_leaves', 0] }],
     },
@@ -440,7 +490,9 @@ const WIP_STAGES = [
     dateField: 'createdAt',
     baseMatch: { is_smoking_dying_done: false },
     amountExpr: { $ifNull: ['$amount', 0] },
-    qtySqmExpr: { $ifNull: ['$sqm', { $ifNull: ['$available_details.sqm', 0] }] },
+    qtySqmExpr: {
+      $ifNull: ['$sqm', { $ifNull: ['$available_details.sqm', 0] }],
+    },
     qtyUnitsExpr: { $ifNull: ['$no_of_leaves', 0] },
   },
   {
@@ -475,66 +527,123 @@ const WIP_STAGES = [
     collection: 'issues_for_pressings',
     dateField: 'createdAt',
     baseMatch: { is_pressing_done: false },
-    amountExpr: { $ifNull: ['$available_details.amount', { $ifNull: ['$amount', 0] }] },
-    qtySheetsExpr: {
-      $ifNull: ['$available_details.no_of_sheets', { $ifNull: ['$no_of_sheets', 0] }],
+    amountExpr: {
+      $ifNull: ['$available_details.amount', { $ifNull: ['$amount', 0] }],
     },
-    qtySqmExpr: { $ifNull: ['$available_details.sqm', { $ifNull: ['$sqm', 0] }] },
+    qtySheetsExpr: {
+      $ifNull: [
+        '$available_details.no_of_sheets',
+        { $ifNull: ['$no_of_sheets', 0] },
+      ],
+    },
+    qtySqmExpr: {
+      $ifNull: ['$available_details.sqm', { $ifNull: ['$sqm', 0] }],
+    },
   },
   {
     stage: 'CNC',
     collection: 'issued_for_cnc_details',
     dateField: 'createdAt',
     baseMatch: { is_cnc_done: false },
-    amountExpr: { $ifNull: ['$available_details.amount', { $ifNull: ['$issued_amount', 0] }] },
-    qtySheetsExpr: {
-      $ifNull: ['$available_details.no_of_sheets', { $ifNull: ['$issued_sheets', 0] }],
+    amountExpr: {
+      $ifNull: [
+        '$available_details.amount',
+        { $ifNull: ['$issued_amount', 0] },
+      ],
     },
-    qtySqmExpr: { $ifNull: ['$available_details.sqm', { $ifNull: ['$issued_sqm', 0] }] },
+    qtySheetsExpr: {
+      $ifNull: [
+        '$available_details.no_of_sheets',
+        { $ifNull: ['$issued_sheets', 0] },
+      ],
+    },
+    qtySqmExpr: {
+      $ifNull: ['$available_details.sqm', { $ifNull: ['$issued_sqm', 0] }],
+    },
   },
   {
     stage: 'COLOUR',
     collection: 'issued_for_color_details',
     dateField: 'createdAt',
     baseMatch: { is_color_done: false },
-    amountExpr: { $ifNull: ['$available_details.amount', { $ifNull: ['$issued_amount', 0] }] },
-    qtySheetsExpr: {
-      $ifNull: ['$available_details.no_of_sheets', { $ifNull: ['$issued_sheets', 0] }],
+    amountExpr: {
+      $ifNull: [
+        '$available_details.amount',
+        { $ifNull: ['$issued_amount', 0] },
+      ],
     },
-    qtySqmExpr: { $ifNull: ['$available_details.sqm', { $ifNull: ['$issued_sqm', 0] }] },
+    qtySheetsExpr: {
+      $ifNull: [
+        '$available_details.no_of_sheets',
+        { $ifNull: ['$issued_sheets', 0] },
+      ],
+    },
+    qtySqmExpr: {
+      $ifNull: ['$available_details.sqm', { $ifNull: ['$issued_sqm', 0] }],
+    },
   },
   {
     stage: 'BUNITO',
     collection: 'issued_for_bunito_details',
     dateField: 'createdAt',
     baseMatch: { is_bunito_done: false },
-    amountExpr: { $ifNull: ['$available_details.amount', { $ifNull: ['$issued_amount', 0] }] },
-    qtySheetsExpr: {
-      $ifNull: ['$available_details.no_of_sheets', { $ifNull: ['$issued_sheets', 0] }],
+    amountExpr: {
+      $ifNull: [
+        '$available_details.amount',
+        { $ifNull: ['$issued_amount', 0] },
+      ],
     },
-    qtySqmExpr: { $ifNull: ['$available_details.sqm', { $ifNull: ['$issued_sqm', 0] }] },
+    qtySheetsExpr: {
+      $ifNull: [
+        '$available_details.no_of_sheets',
+        { $ifNull: ['$issued_sheets', 0] },
+      ],
+    },
+    qtySqmExpr: {
+      $ifNull: ['$available_details.sqm', { $ifNull: ['$issued_sqm', 0] }],
+    },
   },
   {
     stage: 'CANVAS',
     collection: 'issued_for_canvas_details',
     dateField: 'createdAt',
     baseMatch: { is_canvas_done: false },
-    amountExpr: { $ifNull: ['$available_details.amount', { $ifNull: ['$issued_amount', 0] }] },
-    qtySheetsExpr: {
-      $ifNull: ['$available_details.no_of_sheets', { $ifNull: ['$issued_sheets', 0] }],
+    amountExpr: {
+      $ifNull: [
+        '$available_details.amount',
+        { $ifNull: ['$issued_amount', 0] },
+      ],
     },
-    qtySqmExpr: { $ifNull: ['$available_details.sqm', { $ifNull: ['$issued_sqm', 0] }] },
+    qtySheetsExpr: {
+      $ifNull: [
+        '$available_details.no_of_sheets',
+        { $ifNull: ['$issued_sheets', 0] },
+      ],
+    },
+    qtySqmExpr: {
+      $ifNull: ['$available_details.sqm', { $ifNull: ['$issued_sqm', 0] }],
+    },
   },
   {
     stage: 'POLISHING',
     collection: 'issued_for_polishing_details',
     dateField: 'createdAt',
     baseMatch: { is_polishing_done: false },
-    amountExpr: { $ifNull: ['$available_details.amount', { $ifNull: ['$issued_amount', 0] }] },
-    qtySheetsExpr: {
-      $ifNull: ['$available_details.no_of_sheets', { $ifNull: ['$issued_sheets', 0] }],
+    amountExpr: {
+      $ifNull: [
+        '$available_details.amount',
+        { $ifNull: ['$issued_amount', 0] },
+      ],
     },
-    qtySqmExpr: { $ifNull: ['$available_details.sqm', { $ifNull: ['$issued_sqm', 0] }] },
+    qtySheetsExpr: {
+      $ifNull: [
+        '$available_details.no_of_sheets',
+        { $ifNull: ['$issued_sheets', 0] },
+      ],
+    },
+    qtySqmExpr: {
+      $ifNull: ['$available_details.sqm', { $ifNull: ['$issued_sqm', 0] }],
+    },
   },
 ];
 
@@ -557,14 +666,18 @@ const THROUGHPUT_STAGES = [
     stage: 'PEELING',
     collection: 'peeling_done_items',
     dateField: 'createdAt',
-    amountExpr: { $ifNull: ['$item_total_amount', { $ifNull: ['$item_amount', 0] }] },
+    amountExpr: {
+      $ifNull: ['$item_total_amount', { $ifNull: ['$item_amount', 0] }],
+    },
     qtyUnitsExpr: { $ifNull: ['$no_of_leaves', 0] },
   },
   {
     stage: 'SLICING',
     collection: 'slicing_done_items',
     dateField: 'createdAt',
-    amountExpr: { $ifNull: ['$item_total_amount', { $ifNull: ['$item_amount', 0] }] },
+    amountExpr: {
+      $ifNull: ['$item_total_amount', { $ifNull: ['$item_amount', 0] }],
+    },
     qtyUnitsExpr: { $ifNull: ['$no_of_leaves', 0] },
   },
   {
@@ -687,7 +800,10 @@ const YIELD_STAGES = [
       },
     ],
     issuedQtyExpr: {
-      $ifNull: ['$physical_cmt', { $ifNull: ['$available_quantity.physical_cmt', 0] }],
+      $ifNull: [
+        '$physical_cmt',
+        { $ifNull: ['$available_quantity.physical_cmt', 0] },
+      ],
     },
     doneCollection: 'crosscutting_dones',
     doneDateField: 'worker_details.crosscut_date',
@@ -699,7 +815,9 @@ const YIELD_STAGES = [
     issueCollection: 'issues_for_flitchings',
     // Use issue record date for dashboard date filters.
     issueDateField: 'createdAt',
-    issuedQtyExpr: { $ifNull: ['$cmt', { $ifNull: ['$available_quantity.cmt', 0] }] },
+    issuedQtyExpr: {
+      $ifNull: ['$cmt', { $ifNull: ['$available_quantity.cmt', 0] }],
+    },
     doneCollection: 'flitchings',
     doneDateField: 'worker_details.flitching_date',
     doneQtyExpr: { $ifNull: ['$flitch_cmt', 0] },
@@ -749,7 +867,9 @@ const YIELD_STAGES = [
     stage: 'DRESSING',
     issueCollection: 'issue_for_dressing',
     issueDateField: 'createdAt',
-    issuedQtyExpr: { $ifNull: ['$available_no_of_leaves', { $ifNull: ['$no_of_leaves', 0] }] },
+    issuedQtyExpr: {
+      $ifNull: ['$available_no_of_leaves', { $ifNull: ['$no_of_leaves', 0] }],
+    },
     doneCollection: 'dressing_done_items',
     doneDateField: 'createdAt',
     doneQtyExpr: { $ifNull: ['$sqm', 0] },
@@ -808,7 +928,9 @@ const YIELD_STAGES = [
     stage: 'PLYWOOD_PRODUCTION',
     issueCollection: 'plywood_production_consumed_item',
     issueDateField: 'createdAt',
-    issuedQtyExpr: { $ifNull: ['$total_sq_meter', { $ifNull: ['$available_sqm', 0] }] },
+    issuedQtyExpr: {
+      $ifNull: ['$total_sq_meter', { $ifNull: ['$available_sqm', 0] }],
+    },
     doneCollection: 'plywood_production',
     doneDateField: 'createdAt',
     doneQtyExpr: { $ifNull: ['$total_sqm', 0] },
@@ -883,7 +1005,10 @@ const DAMAGE_WASTAGE_STAGES = [
     damageCollection: 'rejected_crosscuttings',
     damageDateField: 'createdAt',
     damageQtyExpr: {
-      $ifNull: ['$rejected_quantity.physical_cmt', { $ifNull: ['$physical_cmt', 0] }],
+      $ifNull: [
+        '$rejected_quantity.physical_cmt',
+        { $ifNull: ['$physical_cmt', 0] },
+      ],
     },
     damageAmountExpr: {
       $ifNull: ['$rejected_quantity.amount', { $ifNull: ['$amount', 0] }],
@@ -907,7 +1032,10 @@ const DAMAGE_WASTAGE_STAGES = [
       },
     ],
     issuedQtyExpr: {
-      $ifNull: ['$physical_cmt', { $ifNull: ['$available_quantity.physical_cmt', 0] }],
+      $ifNull: [
+        '$physical_cmt',
+        { $ifNull: ['$available_quantity.physical_cmt', 0] },
+      ],
     },
     unit: 'cmt',
   },
@@ -937,7 +1065,10 @@ const DAMAGE_WASTAGE_STAGES = [
       },
     ],
     issuedQtyExpr: {
-      $ifNull: ['$physical_cmt', { $ifNull: ['$available_quantity.physical_cmt', 0] }],
+      $ifNull: [
+        '$physical_cmt',
+        { $ifNull: ['$available_quantity.physical_cmt', 0] },
+      ],
     },
     unit: 'cmt',
   },
@@ -956,7 +1087,9 @@ const DAMAGE_WASTAGE_STAGES = [
     issuedCollection: 'issues_for_flitchings',
     // Use issue record date for dashboard date filters.
     issuedDateField: 'createdAt',
-    issuedQtyExpr: { $ifNull: ['$cmt', { $ifNull: ['$available_quantity.cmt', 0] }] },
+    issuedQtyExpr: {
+      $ifNull: ['$cmt', { $ifNull: ['$available_quantity.cmt', 0] }],
+    },
     unit: 'cmt',
   },
   {
@@ -966,7 +1099,10 @@ const DAMAGE_WASTAGE_STAGES = [
     damageDateField: 'createdAt',
     damageQtyExpr: { $ifNull: ['$cmt', 0] },
     damageAmountExpr: {
-      $ifNull: ['$total_wastage_amount', { $ifNull: ['$wastage_consumed_amount', 0] }],
+      $ifNull: [
+        '$total_wastage_amount',
+        { $ifNull: ['$wastage_consumed_amount', 0] },
+      ],
     },
     issuedCollection: 'issues_for_peelings',
     issuedDateField: 'createdAt',
@@ -980,7 +1116,10 @@ const DAMAGE_WASTAGE_STAGES = [
     damageDateField: 'createdAt',
     damageQtyExpr: { $ifNull: ['$cmt', 0] },
     damageAmountExpr: {
-      $ifNull: ['$total_wastage_amount', { $ifNull: ['$wastage_consumed_amount', 0] }],
+      $ifNull: [
+        '$total_wastage_amount',
+        { $ifNull: ['$wastage_consumed_amount', 0] },
+      ],
     },
     issuedCollection: 'issued_for_slicings',
     issuedDateField: 'createdAt',
@@ -1093,7 +1232,9 @@ const DAMAGE_WASTAGE_STAGES = [
     damageAmountExpr: 0,
     issuedCollection: 'plywood_production_consumed_item',
     issuedDateField: 'createdAt',
-    issuedQtyExpr: { $ifNull: ['$total_sq_meter', { $ifNull: ['$available_sqm', 0] }] },
+    issuedQtyExpr: {
+      $ifNull: ['$total_sq_meter', { $ifNull: ['$available_sqm', 0] }],
+    },
     unit: 'sqm',
   },
   {
@@ -1430,9 +1571,15 @@ const resolveMonthRange = (toDate) => ({
 
 const resolvePreviousMonthRange = (toDate) => {
   const current = dayEnd(toDate);
-  const previousMonthLastDate = dayEnd(new Date(current.getFullYear(), current.getMonth(), 0));
+  const previousMonthLastDate = dayEnd(
+    new Date(current.getFullYear(), current.getMonth(), 0)
+  );
   const previousMonthFirstDate = dayStart(
-    new Date(previousMonthLastDate.getFullYear(), previousMonthLastDate.getMonth(), 1)
+    new Date(
+      previousMonthLastDate.getFullYear(),
+      previousMonthLastDate.getMonth(),
+      1
+    )
   );
   return {
     fromDate: previousMonthFirstDate,
@@ -1441,7 +1588,9 @@ const resolvePreviousMonthRange = (toDate) => {
 };
 
 const normalizeTextFilter = (value) => {
-  const normalized = String(value || '').trim().toUpperCase();
+  const normalized = String(value || '')
+    .trim()
+    .toUpperCase();
   return normalized || null;
 };
 
@@ -1461,11 +1610,23 @@ const calculatePercentChange = (current, previous) => {
   if (previousValue === 0) {
     return currentValue === 0 ? 0 : null;
   }
-  return round2(((currentValue - previousValue) / Math.abs(previousValue)) * 100);
+  return round2(
+    ((currentValue - previousValue) / Math.abs(previousValue)) * 100
+  );
 };
 
 const collectUniqueOptions = (values = [], limit = 50) =>
-  [...new Set(values.map((value) => String(value || '').trim().toUpperCase()).filter(Boolean))]
+  [
+    ...new Set(
+      values
+        .map((value) =>
+          String(value || '')
+            .trim()
+            .toUpperCase()
+        )
+        .filter(Boolean)
+    ),
+  ]
     .sort((a, b) => a.localeCompare(b))
     .slice(0, limit);
 
@@ -1477,7 +1638,8 @@ const filterInventorySources = (inventorySubModule = null) => {
   return filteredSources.length ? filteredSources : INVENTORY_SOURCES;
 };
 
-const escapeRegex = (value) => String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegex = (value) =>
+  String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const buildStringFieldFilter = (value, fields = []) => {
   if (!value || !fields.length) return null;
@@ -1518,7 +1680,9 @@ const normalizeOrderPriorityLabel = (value) => {
     return 'Third';
   }
 
-  const normalized = String(value || '').trim().toUpperCase();
+  const normalized = String(value || '')
+    .trim()
+    .toUpperCase();
   if (!normalized) return null;
 
   if (
@@ -1538,8 +1702,10 @@ const normalizeOrderPriorityLabel = (value) => {
     return 'High Priority';
   }
   if (['FIRST', 'P2', '2'].includes(normalized)) return 'First';
-  if (['SECOND', 'SECOND', 'SECOND', 'P3', '3'].includes(normalized)) return 'Second';
-  if (['THIRD', 'P4', '4', 'LOW', 'NORMAL'].includes(normalized)) return 'Third';
+  if (['SECOND', 'SECOND', 'SECOND', 'P3', '3'].includes(normalized))
+    return 'Second';
+  if (['THIRD', 'P4', '4', 'LOW', 'NORMAL'].includes(normalized))
+    return 'Third';
 
   return null;
 };
@@ -1562,7 +1728,11 @@ const buildWastageContextMatch = (filters = {}) =>
       'product_code',
       'series_name.series_name',
     ]),
-    buildStringFieldFilter(filters.grade, ['grade', 'grade_name', 'grades_name'])
+    buildStringFieldFilter(filters.grade, [
+      'grade',
+      'grade_name',
+      'grades_name',
+    ])
   );
 
 const buildInventoryContextMatch = (filters = {}) =>
@@ -1615,10 +1785,10 @@ const buildInventorySourceSupplierMatches = async ({
         return;
       }
 
-      const invoiceRows = await safeAggregate(supplierSource.invoiceCollection, [
-        { $match: supplierFilterForInvoice || {} },
-        { $project: { _id: 1 } },
-      ]);
+      const invoiceRows = await safeAggregate(
+        supplierSource.invoiceCollection,
+        [{ $match: supplierFilterForInvoice || {} }, { $project: { _id: 1 } }]
+      );
 
       const invoiceIds = invoiceRows.map((row) => row?._id).filter(Boolean);
       matches.set(source.collection, { invoice_id: { $in: invoiceIds } });
@@ -1645,7 +1815,12 @@ const safeAggregate = async (collectionName, pipeline) => {
   }
 };
 
-const mergeMonthlyRows = (targetMap, rows, amountKey = 'amount', qtyKey = 'qty') => {
+const mergeMonthlyRows = (
+  targetMap,
+  rows,
+  amountKey = 'amount',
+  qtyKey = 'qty'
+) => {
   rows.forEach((row) => {
     const key = row?._id;
     if (!key) return;
@@ -1754,7 +1929,11 @@ const aggregateDistinctStrings = async ({
   return rows.map((row) => row?._id).filter(Boolean);
 };
 
-const aggregateSlicerOptions = async ({ topSuppliers, topCustomers, topItems }) => {
+const aggregateSlicerOptions = async ({
+  topSuppliers,
+  topCustomers,
+  topItems,
+}) => {
   const [
     itemNames,
     seriesNames,
@@ -1763,44 +1942,38 @@ const aggregateSlicerOptions = async ({ topSuppliers, topCustomers, topItems }) 
     supplierNames,
     customerNames,
     photoNumbers,
-  ] =
-    await Promise.all([
-      aggregateDistinctStrings({
-        collection: 'item_names',
-        field: 'item_name',
-        limit: 75,
-      }),
-      aggregateDistinctStrings({
-        collection: 'series_masters',
-        field: 'series_name',
-        limit: 75,
-      }),
-      aggregateDistinctStrings({
-        collection: 'decorative_order_item_details',
-        field: 'series_name',
-        limit: 75,
-      }),
-      aggregateDistinctStrings({
-        collection: 'grades',
-        field: 'grade_name',
-        limit: 50,
-      }),
-      aggregateDistinctStrings({
-        collection: 'suppliers',
-        field: 'supplier_name',
-        limit: 75,
-      }),
-      aggregateDistinctStrings({
-        collection: 'customers',
-        field: 'company_name',
-        limit: 75,
-      }),
-      aggregateDistinctStrings({
-        collection: 'photos',
-        field: 'photo_number',
-        limit: 200,
-      }),
-    ]);
+  ] = await Promise.all([
+    aggregateDistinctStrings({
+      collection: 'item_names',
+      field: 'item_name',
+      limit: 75,
+    }),
+    aggregateDistinctStrings({
+      collection: 'series_masters',
+      field: 'series_name',
+      limit: 75,
+    }),
+    aggregateDistinctStrings({
+      collection: 'decorative_order_item_details',
+      field: 'series_name',
+      limit: 75,
+    }),
+    aggregateDistinctStrings({
+      collection: 'grades',
+      field: 'grade_name',
+      limit: 50,
+    }),
+    aggregateDistinctStrings({
+      collection: 'suppliers',
+      field: 'supplier_name',
+      limit: 75,
+    }),
+    aggregateDistinctStrings({
+      collection: 'customers',
+      field: 'company_name',
+      limit: 75,
+    }),
+  ]);
 
   return {
     items: collectUniqueOptions([
@@ -1820,7 +1993,6 @@ const aggregateSlicerOptions = async ({ topSuppliers, topCustomers, topItems }) 
       ...customerNames,
       ...(topCustomers || []).map((row) => row.label),
     ]),
-    photoNos: collectUniqueOptions(photoNumbers, 200),
   };
 };
 
@@ -1913,10 +2085,8 @@ const {
   aggregateApprovedOrderSummary,
 } = createOrdersAggregations(aggregationContext);
 
-const {
-  aggregatePackingMetrics,
-  aggregatePackingGoodsTypeMetrics,
-} = createPackingAggregations(aggregationContext);
+const { aggregatePackingMetrics, aggregatePackingGoodsTypeMetrics } =
+  createPackingAggregations(aggregationContext);
 
 const {
   aggregateDispatchSummary,
@@ -1930,24 +2100,37 @@ const {
 } = createDispatchAggregations(aggregationContext);
 
 const normalizeModule = (moduleName) => {
-  const value = String(moduleName || 'ALL').toUpperCase().trim();
+  const value = String(moduleName || 'ALL')
+    .toUpperCase()
+    .trim();
   return DASHBOARD_MODULES.includes(value) ? value : 'ALL';
 };
 
 export const fetchDashboardAnalyticsData = async (query = {}) => {
   const { fromDate, toDate } = resolveRange(query);
-  const { fromDate: monthFromDate, toDate: monthToDate } = resolveMonthRange(toDate);
+  const { fromDate: monthFromDate, toDate: monthToDate } =
+    resolveMonthRange(toDate);
   const previousMonthRange = resolvePreviousMonthRange(toDate);
   const moduleFilter = normalizeModule(query?.module);
   const dashboardFilters = resolveDashboardFilters(query);
   const wastageItemNameFilter = normalizeTextFilter(query?.wastageItemName);
-  const inventorySources = filterInventorySources(dashboardFilters.inventorySubModule);
+  const inventorySources = filterInventorySources(
+    dashboardFilters.inventorySubModule
+  );
 
-  const includeInventory = ['ALL', 'EXECUTIVE', 'INVENTORY'].includes(moduleFilter);
-  const includeProduction = ['ALL', 'EXECUTIVE', 'PRODUCTION'].includes(moduleFilter);
+  const includeInventory = ['ALL', 'EXECUTIVE', 'INVENTORY'].includes(
+    moduleFilter
+  );
+  const includeProduction = ['ALL', 'EXECUTIVE', 'PRODUCTION'].includes(
+    moduleFilter
+  );
   const includeOrders = ['ALL', 'EXECUTIVE', 'ORDERS'].includes(moduleFilter);
-  const includePacking = ['ALL', 'EXECUTIVE', 'PACKING', 'DISPATCH'].includes(moduleFilter);
-  const includeDispatch = ['ALL', 'EXECUTIVE', 'DISPATCH'].includes(moduleFilter);
+  const includePacking = ['ALL', 'EXECUTIVE', 'PACKING', 'DISPATCH'].includes(
+    moduleFilter
+  );
+  const includeDispatch = ['ALL', 'EXECUTIVE', 'DISPATCH'].includes(
+    moduleFilter
+  );
   const productionDamageFilters = {
     itemName: '',
     series: dashboardFilters.series,
@@ -1993,7 +2176,11 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     },
     trend: [],
   };
-  const emptyAllocation = { allocatedQty: 0, allocatedSqm: 0, allocatedAmount: 0 };
+  const emptyAllocation = {
+    allocatedQty: 0,
+    allocatedSqm: 0,
+    allocatedAmount: 0,
+  };
   const emptyPacking = {
     qtySheets: 0,
     qtySqm: 0,
@@ -2093,16 +2280,24 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
           supplierMatches: inventorySupplierMatches,
         })
       : Promise.resolve(0),
-    includeOrders ? aggregateOrderMetrics({ fromDate, toDate }) : Promise.resolve(emptyOrderMetrics),
+    includeOrders
+      ? aggregateOrderMetrics({ fromDate, toDate })
+      : Promise.resolve(emptyOrderMetrics),
     includeOrders
       ? aggregateOrderMetrics({ fromDate: monthFromDate, toDate: monthToDate })
       : Promise.resolve(emptyOrderMetrics),
-    includeOrders ? aggregateAllocationMetrics({ fromDate, toDate }) : Promise.resolve(emptyAllocation),
+    includeOrders
+      ? aggregateAllocationMetrics({ fromDate, toDate })
+      : Promise.resolve(emptyAllocation),
     includePacking
       ? aggregatePackingMetrics({ fromDate, toDate, filters: dashboardFilters })
       : Promise.resolve(emptyPacking),
     includePacking
-      ? aggregatePackingGoodsTypeMetrics({ fromDate, toDate, filters: dashboardFilters })
+      ? aggregatePackingGoodsTypeMetrics({
+          fromDate,
+          toDate,
+          filters: dashboardFilters,
+        })
       : Promise.resolve({
           summaryByType: {
             'FINISHED GOODS': {
@@ -2125,7 +2320,11 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
           recordsByType: { 'FINISHED GOODS': [], 'RAW GOODS': [] },
         }),
     includeDispatch
-      ? aggregateDispatchMetrics({ fromDate, toDate, filters: dashboardFilters })
+      ? aggregateDispatchMetrics({
+          fromDate,
+          toDate,
+          filters: dashboardFilters,
+        })
       : Promise.resolve(emptyDispatch),
     includeDispatch
       ? aggregateDispatchSummary({
@@ -2135,14 +2334,23 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
         })
       : Promise.resolve({ revenue: 0, qtySheets: 0, qtySqm: 0, qtyCmt: 0 }),
     includeDispatch
-      ? aggregateDispatchDocumentSummary({ fromDate, toDate, filters: dashboardFilters })
+      ? aggregateDispatchDocumentSummary({
+          fromDate,
+          toDate,
+          filters: dashboardFilters,
+        })
       : Promise.resolve({ count: 0, value: 0 }),
     includeOrders && includeDispatch
       ? aggregateOrderDispatchCycle({ fromDate, toDate })
       : Promise.resolve({ avgDays: 0, samples: 0 }),
-    includeProduction ? aggregateWipByStage({ fromDate, toDate }) : Promise.resolve([]),
     includeProduction
-      ? aggregateWipByStage({ fromDate: new Date(0), toDate: dayEnd(new Date()) })
+      ? aggregateWipByStage({ fromDate, toDate })
+      : Promise.resolve([]),
+    includeProduction
+      ? aggregateWipByStage({
+          fromDate: new Date(0),
+          toDate: dayEnd(new Date()),
+        })
       : Promise.resolve([]),
     includeProduction
       ? safeAggregate('plywood_production', [
@@ -2171,7 +2379,9 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     includeProduction
       ? aggregateProductionThroughputTrend({ fromDate, toDate })
       : Promise.resolve([]),
-    includeProduction ? aggregateYieldByStage({ fromDate, toDate }) : Promise.resolve([]),
+    includeProduction
+      ? aggregateYieldByStage({ fromDate, toDate })
+      : Promise.resolve([]),
     includeProduction
       ? aggregateDamageWastageByStage({
           fromDate,
@@ -2181,7 +2391,12 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       : Promise.resolve({
           byStage: [],
           byUnit: [],
-          totals: { damageQty: 0, issuedQty: 0, damageAmount: 0, damageRate: null },
+          totals: {
+            damageQty: 0,
+            issuedQty: 0,
+            damageAmount: 0,
+            damageRate: null,
+          },
         }),
     includeProduction
       ? aggregateWasteTrend({
@@ -2225,21 +2440,42 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
           supplierMatches: inventorySupplierMatches,
         })
       : Promise.resolve([]),
-    includeOrders ? aggregateOrdersByCategory({ fromDate, toDate }) : Promise.resolve([]),
     includeOrders
-      ? aggregateOrderFlowTables({ fromDate, toDate, filters: dashboardFilters })
-      : Promise.resolve({ orderFlowByType: { RAW: [], DECORATIVE: [], SERIES: [] }, scheduleTable: [] }),
+      ? aggregateOrdersByCategory({ fromDate, toDate })
+      : Promise.resolve([]),
+    includeOrders
+      ? aggregateOrderFlowTables({
+          fromDate,
+          toDate,
+          filters: dashboardFilters,
+        })
+      : Promise.resolve({
+          orderFlowByType: { RAW: [], DECORATIVE: [], SERIES: [] },
+          scheduleTable: [],
+        }),
     includeOrders
       ? aggregateApprovedOrderSummary({ fromDate, toDate })
       : Promise.resolve({ total: 0, approved: 0 }),
     includeDispatch
-      ? aggregateDispatchRevenueTrend({ fromDate, toDate, filters: dashboardFilters })
+      ? aggregateDispatchRevenueTrend({
+          fromDate,
+          toDate,
+          filters: dashboardFilters,
+        })
       : Promise.resolve([]),
     includeDispatch
-      ? aggregatePackedVsDispatchedTrend({ fromDate, toDate, filters: dashboardFilters })
+      ? aggregatePackedVsDispatchedTrend({
+          fromDate,
+          toDate,
+          filters: dashboardFilters,
+        })
       : Promise.resolve([]),
     includeDispatch
-      ? aggregateDispatchLifecycleStatus({ fromDate, toDate, filters: dashboardFilters })
+      ? aggregateDispatchLifecycleStatus({
+          fromDate,
+          toDate,
+          filters: dashboardFilters,
+        })
       : Promise.resolve([]),
     includeDispatch
       ? aggregateDispatchStatus({ fromDate, toDate, filters: dashboardFilters })
@@ -2318,11 +2554,15 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
           filters: dashboardFilters,
         })
       : Promise.resolve({ count: 0, value: 0 }),
-    includeProduction ? aggregateWipByStage(previousMonthRange) : Promise.resolve([]),
+    includeProduction
+      ? aggregateWipByStage(previousMonthRange)
+      : Promise.resolve([]),
     includeProduction
       ? aggregateProductionThroughput(previousMonthRange)
       : Promise.resolve([]),
-    includeProduction ? aggregateYieldByStage(previousMonthRange) : Promise.resolve([]),
+    includeProduction
+      ? aggregateYieldByStage(previousMonthRange)
+      : Promise.resolve([]),
     includeInventory
       ? aggregateLowStockItems({
           toDate: previousMonthRange.toDate,
@@ -2354,23 +2594,30 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
 
   const matchesFilter = (value, filter) => {
     if (!filter) return true;
-    return String(value || '').toUpperCase().includes(filter);
+    return String(value || '')
+      .toUpperCase()
+      .includes(filter);
   };
 
   const selectedProcessStage = dashboardFilters.processStage;
   const stageFilter = (row) =>
-    !selectedProcessStage || String(row?.stage || '').toUpperCase() === selectedProcessStage;
+    !selectedProcessStage ||
+    String(row?.stage || '').toUpperCase() === selectedProcessStage;
 
   const filteredWipByStage = wipByStage.filter(stageFilter);
-  const filteredFactoryCurrentWipByStage = factoryCurrentWipByStage.filter(stageFilter);
+  const filteredFactoryCurrentWipByStage =
+    factoryCurrentWipByStage.filter(stageFilter);
   const filteredPreviousWipByStage = previousWipByStage.filter(stageFilter);
   const filteredProductionThroughput = productionThroughput.filter(stageFilter);
-  const filteredPreviousProductionThroughput = previousProductionThroughput.filter(stageFilter);
+  const filteredPreviousProductionThroughput =
+    previousProductionThroughput.filter(stageFilter);
   const filteredYieldByStage = yieldByStage.filter(stageFilter);
   const filteredPreviousYieldByStage = previousYieldByStage.filter(stageFilter);
   const filteredDamageByStage = damageWastage.byStage.filter(stageFilter);
-  const filteredDamageByStageForWastageGraph = graphDamageWastage.byStage.filter(stageFilter);
-  const filteredWasteTrendRowsForWastageGraph = graphWasteTrendRows.filter(stageFilter);
+  const filteredDamageByStageForWastageGraph =
+    graphDamageWastage.byStage.filter(stageFilter);
+  const filteredWasteTrendRowsForWastageGraph =
+    graphWasteTrendRows.filter(stageFilter);
 
   const filteredTopSuppliers = topSuppliers.filter((row) =>
     matchesFilter(row?.label, dashboardFilters.supplier)
@@ -2420,11 +2667,16 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
   filteredDamageByStage.forEach((row) => {
     const stage = String(row?.stage || '').toUpperCase();
     if (!stage) return;
-    damageByStage.set(stage, Number(row?.damageQty || 0) + Number(row?.wasteQty || 0));
+    damageByStage.set(
+      stage,
+      Number(row?.damageQty || 0) + Number(row?.wasteQty || 0)
+    );
   });
 
   const normalizeFactoryUnit = (unit) => {
-    const normalized = String(unit || '').trim().toUpperCase();
+    const normalized = String(unit || '')
+      .trim()
+      .toUpperCase();
     if (!normalized) return null;
     if (normalized === 'UNITS') return 'UNITS';
     if (normalized === 'LEAVES') return 'LEAVES';
@@ -2440,7 +2692,14 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
   const roundFactoryMetricQuantity = (value, unit) =>
     Number(Number(value || 0).toFixed(getFactoryMetricPrecision(unit)));
 
-  const FACTORY_METRIC_UNIT_ORDER = ['CMT', 'SQM', 'SHEETS', 'LEAVES', 'UNITS', '--'];
+  const FACTORY_METRIC_UNIT_ORDER = [
+    'CMT',
+    'SQM',
+    'SHEETS',
+    'LEAVES',
+    'UNITS',
+    '--',
+  ];
 
   const sortFactoryMetricQuantities = (rows = []) =>
     [...rows].sort((left, right) => {
@@ -2458,7 +2717,10 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       return leftUnit.localeCompare(rightUnit);
     });
 
-  const buildFactoryMetricQuantities = (unitQuantityMap, fallbackUnit = null) => {
+  const buildFactoryMetricQuantities = (
+    unitQuantityMap,
+    fallbackUnit = null
+  ) => {
     const rows = [...(unitQuantityMap || new Map()).entries()]
       .map(([unit, quantity]) => ({
         unit: String(unit || '').toUpperCase(),
@@ -2479,11 +2741,17 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
   };
 
   const factoryCurrentWipByStageMap = new Map(
-    (filteredFactoryCurrentWipByStage || []).map((row) => [String(row?.stage || '').toUpperCase(), row])
+    (filteredFactoryCurrentWipByStage || []).map((row) => [
+      String(row?.stage || '').toUpperCase(),
+      row,
+    ])
   );
 
   const productionThroughputByStageMap = new Map(
-    (filteredProductionThroughput || []).map((row) => [String(row?.stage || '').toUpperCase(), row])
+    (filteredProductionThroughput || []).map((row) => [
+      String(row?.stage || '').toUpperCase(),
+      row,
+    ])
   );
 
   const plywoodProductionDoneStockQtySqm = Number(
@@ -2525,8 +2793,14 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
 
   const stageDefaultUnit = new Map(
     [
-      ...YIELD_STAGES.map((stage) => [String(stage.stage || '').toUpperCase(), stage.unit]),
-      ...DAMAGE_WASTAGE_STAGES.map((stage) => [String(stage.stage || '').toUpperCase(), stage.unit]),
+      ...YIELD_STAGES.map((stage) => [
+        String(stage.stage || '').toUpperCase(),
+        stage.unit,
+      ]),
+      ...DAMAGE_WASTAGE_STAGES.map((stage) => [
+        String(stage.stage || '').toUpperCase(),
+        stage.unit,
+      ]),
     ].map(([stage, unit]) => [stage, normalizeFactoryUnit(unit)])
   );
 
@@ -2560,7 +2834,9 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     }
   });
 
-  const normalizedProcessStage = String(dashboardFilters.processStage || '').toUpperCase();
+  const normalizedProcessStage = String(
+    dashboardFilters.processStage || ''
+  ).toUpperCase();
   const issueByStageSheetLike = new Map();
   filteredWipByStage.forEach((row) => {
     const stage = String(row?.stage || '').toUpperCase();
@@ -2584,7 +2860,8 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     const stage = String(row?.stage || '').toUpperCase();
     if (!stage) return;
     const unit = normalizeFactoryUnit(row?.unit);
-    const isSheetLikeUnit = unit === 'SHEETS' || unit === 'UNITS' || unit === 'LEAVES';
+    const isSheetLikeUnit =
+      unit === 'SHEETS' || unit === 'UNITS' || unit === 'LEAVES';
     if (!isSheetLikeUnit) return;
     damageByStageSheetLike.set(
       stage,
@@ -2599,7 +2876,8 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       .replace(/[\s-]+/g, '_');
 
     if (!normalized) return null;
-    if (normalized === 'CROSSCUTTING' || normalized === 'CROSSCUT_DONE') return 'CROSSCUTTING';
+    if (normalized === 'CROSSCUTTING' || normalized === 'CROSSCUT_DONE')
+      return 'CROSSCUTTING';
     if (
       normalized === 'FLITCHING' ||
       normalized === 'FLITCHING_DONE' ||
@@ -2608,22 +2886,32 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     ) {
       return 'FLITCHING';
     }
-    if (normalized === 'SLICING' || normalized === 'SLICING_DONE') return 'SLICING';
-    if (normalized === 'PEELING' || normalized === 'PEELING_DONE') return 'PEELING';
-    if (normalized === 'DRESSING' || normalized === 'DRESSING_FACTORY') return 'DRESSING';
+    if (normalized === 'SLICING' || normalized === 'SLICING_DONE')
+      return 'SLICING';
+    if (normalized === 'PEELING' || normalized === 'PEELING_DONE')
+      return 'PEELING';
+    if (normalized === 'DRESSING' || normalized === 'DRESSING_FACTORY')
+      return 'DRESSING';
     if (normalized === 'SMOKING_DYING' || normalized === 'SMOKING_DYEING') {
       return 'SMOKING_DYING';
     }
-    if (normalized === 'GROUPING' || normalized === 'GROUPING_FACTORY') return 'GROUPING';
+    if (normalized === 'GROUPING' || normalized === 'GROUPING_FACTORY')
+      return 'GROUPING';
     if (normalized === 'TAPPING') return 'TAPPING';
-    if (normalized === 'PRESSING' || normalized === 'PRESSING_FACTORY') return 'PRESSING';
+    if (normalized === 'PRESSING' || normalized === 'PRESSING_FACTORY')
+      return 'PRESSING';
     if (normalized === 'CNC' || normalized === 'CNC_FACTORY') return 'CNC';
-    if (normalized === 'COLOUR' || normalized === 'COLOR' || normalized === 'COLOR_FACTORY') {
+    if (
+      normalized === 'COLOUR' ||
+      normalized === 'COLOR' ||
+      normalized === 'COLOR_FACTORY'
+    ) {
       return 'COLOUR';
     }
     if (normalized === 'BUNITO') return 'BUNITO';
     if (normalized === 'CANVAS') return 'CANVAS';
-    if (normalized === 'POLISHING' || normalized === 'POLISHING_FACTORY') return 'POLISHING';
+    if (normalized === 'POLISHING' || normalized === 'POLISHING_FACTORY')
+      return 'POLISHING';
     if (
       normalized === 'PLYWOOD_RESIZING' ||
       normalized === 'RESIZING' ||
@@ -2670,7 +2958,10 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       sourceExpr: issuedFromWithDefault('LOG'),
       targetStage: 'CROSSCUTTING',
       qtyExpr: {
-        $ifNull: ['$physical_cmt', { $ifNull: ['$available_quantity.physical_cmt', 0] }],
+        $ifNull: [
+          '$physical_cmt',
+          { $ifNull: ['$available_quantity.physical_cmt', 0] },
+        ],
       },
       unit: 'CMT',
     },
@@ -2687,7 +2978,9 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       dateField: 'createdAt',
       sourceExpr: issuedFromWithDefault('CROSSCUTTING'),
       targetStage: 'FLITCHING',
-      qtyExpr: { $ifNull: ['$cmt', { $ifNull: ['$available_quantity.cmt', 0] }] },
+      qtyExpr: {
+        $ifNull: ['$cmt', { $ifNull: ['$available_quantity.cmt', 0] }],
+      },
       unit: 'CMT',
     },
     {
@@ -2773,7 +3066,9 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       dateField: 'createdAt',
       sourceExpr: issuedFromWithDefault('RESIZING'),
       targetStage: 'PLYWOOD_PRODUCTION',
-      qtyExpr: { $ifNull: ['$total_sq_meter', { $ifNull: ['$available_sqm', 0] }] },
+      qtyExpr: {
+        $ifNull: ['$total_sq_meter', { $ifNull: ['$available_sqm', 0] }],
+      },
       unit: 'SQM',
     },
     {
@@ -2788,7 +3083,9 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       collection: 'pressing_done_consumed_items_details',
       dateField: 'createdAt',
       sourceExpr: {
-        $trim: { input: { $toUpper: { $ifNull: ['$base_details.consumed_from', ''] } } },
+        $trim: {
+          input: { $toUpper: { $ifNull: ['$base_details.consumed_from', ''] } },
+        },
       },
       // Do not add base-details consumption into "Pressing Received".
       targetStage: null,
@@ -2870,7 +3167,13 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
 
   await Promise.all(
     issueFlowSpecs.map(async (spec) => {
-      if (!spec?.collection || !spec?.dateField || !spec?.qtyExpr || !spec?.sourceExpr) return;
+      if (
+        !spec?.collection ||
+        !spec?.dateField ||
+        !spec?.qtyExpr ||
+        !spec?.sourceExpr
+      )
+        return;
 
       const rows = await safeAggregate(spec.collection, [
         ...(Array.isArray(spec.preMatchPipeline) ? spec.preMatchPipeline : []),
@@ -2890,9 +3193,20 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
 
       rows.forEach((row) => {
         const sourceStageKey = resolveFlowSourceStage(row?._id);
-        addStageUnitQuantity(issuedForNextProcessByStage, sourceStageKey, row?.qty, spec.unit);
-        const targetStageKey = String(spec?.targetStage || '').toUpperCase() || null;
-        addStageUnitQuantity(receivedByStageByUnit, targetStageKey, row?.qty, spec.unit);
+        addStageUnitQuantity(
+          issuedForNextProcessByStage,
+          sourceStageKey,
+          row?.qty,
+          spec.unit
+        );
+        const targetStageKey =
+          String(spec?.targetStage || '').toUpperCase() || null;
+        addStageUnitQuantity(
+          receivedByStageByUnit,
+          targetStageKey,
+          row?.qty,
+          spec.unit
+        );
       });
     })
   );
@@ -2914,7 +3228,9 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     resolveSheetLikeIssuedForNextQty('SLICING') +
     resolveSheetLikeIssuedForNextQty('PEELING');
   if (dressingReceivedFromDefaultFlow !== 0) {
-    const currentDressingReceived = Number(issueByStageSheetLike.get('DRESSING') || 0);
+    const currentDressingReceived = Number(
+      issueByStageSheetLike.get('DRESSING') || 0
+    );
     issueByStageSheetLike.set(
       'DRESSING',
       Math.max(currentDressingReceived, dressingReceivedFromDefaultFlow)
@@ -2971,11 +3287,14 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       }
       if (resolvedSheetLikeQty === 0) {
         resolvedSheetLikeQty = Number(
-          resolveSingleStageUnitEntry(unitMap, 'SHEETS', 'SHEETS')?.quantity || 0
+          resolveSingleStageUnitEntry(unitMap, 'SHEETS', 'SHEETS')?.quantity ||
+            0
         );
       }
       if (resolvedSheetLikeQty !== 0) {
-        const existingSheetLikeQty = Number(issueByStageSheetLike.get(stageKey) || 0);
+        const existingSheetLikeQty = Number(
+          issueByStageSheetLike.get(stageKey) || 0
+        );
         issueByStageSheetLike.set(
           stageKey,
           Math.max(existingSheetLikeQty, resolvedSheetLikeQty)
@@ -2988,7 +3307,8 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       normalizeFactoryUnit(stageUnitByStage.get(stageKey)) ||
       normalizeFactoryUnit(stageDefaultUnit.get(stageKey));
     const resolvedQty = Number(
-      resolveSingleStageUnitEntry(unitMap, preferredUnit, preferredUnit || '--')?.quantity || 0
+      resolveSingleStageUnitEntry(unitMap, preferredUnit, preferredUnit || '--')
+        ?.quantity || 0
     );
     if (resolvedQty !== 0) {
       issueByStage.set(stageKey, resolvedQty);
@@ -3007,21 +3327,30 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     const isPeeling = stageKey === 'PEELING';
     const stageMetricUnit = isDressing
       ? 'SHEETS'
-      : stageUnitByStage.get(stageKey) || stageDefaultUnit.get(stageKey) || '--';
+      : stageUnitByStage.get(stageKey) ||
+        stageDefaultUnit.get(stageKey) ||
+        '--';
     const issueQty = isDressing
       ? Number(issueByStageSheetLike.get(stageKey) || 0)
       : Number(issueByStage.get(stageKey) || 0);
-    const completeQty = isDressing || isPeeling
-      ? Number(completeByStageSheetLike.get(stageKey) || 0)
-      : Number(completeByStage.get(stageKey) || 0);
-    const damageQty = isDressing || isPeeling
-      ? Number(
-          damageByStageSheetLike.get(stageKey) ??
-            (isPeeling ? Number(damageByStage.get(stageKey) || 0) : 0)
-        )
-      : Number(damageByStage.get(stageKey) || 0);
-    const completeDisplayUnit = isDressing || isPeeling ? 'SHEETS' : stageMetricUnit;
-    const damageDisplayUnit = isDressing ? 'SHEETS' : isPeeling ? 'SQM' : stageMetricUnit;
+    const completeQty =
+      isDressing || isPeeling
+        ? Number(completeByStageSheetLike.get(stageKey) || 0)
+        : Number(completeByStage.get(stageKey) || 0);
+    const damageQty =
+      isDressing || isPeeling
+        ? Number(
+            damageByStageSheetLike.get(stageKey) ??
+              (isPeeling ? Number(damageByStage.get(stageKey) || 0) : 0)
+          )
+        : Number(damageByStage.get(stageKey) || 0);
+    const completeDisplayUnit =
+      isDressing || isPeeling ? 'SHEETS' : stageMetricUnit;
+    const damageDisplayUnit = isDressing
+      ? 'SHEETS'
+      : isPeeling
+        ? 'SQM'
+        : stageMetricUnit;
     const issueQuantities = buildFactoryMetricQuantities(
       new Map([[stageMetricUnit, issueQty]]),
       stageMetricUnit
@@ -3035,19 +3364,23 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       damageDisplayUnit
     );
 
-    let issuedForNextProcessUnitMap = issuedForNextProcessByStage.get(stageKey) || new Map();
+    let issuedForNextProcessUnitMap =
+      issuedForNextProcessByStage.get(stageKey) || new Map();
     if (stageKey === 'PEELING' || stageKey === 'SLICING') {
-      const hasExplicitIssuedFlow = [...issuedForNextProcessUnitMap.values()].some(
-        (qty) => Number(qty || 0) !== 0
+      const hasExplicitIssuedFlow = [
+        ...issuedForNextProcessUnitMap.values(),
+      ].some((qty) => Number(qty || 0) !== 0);
+      const sheetLikeCompleteQty = Number(
+        completeByStageSheetLike.get(stageKey) || 0
       );
-      const sheetLikeCompleteQty = Number(completeByStageSheetLike.get(stageKey) || 0);
       if (!hasExplicitIssuedFlow && sheetLikeCompleteQty !== 0) {
         issuedForNextProcessUnitMap = new Map([
           ['SHEETS', sheetLikeCompleteQty],
         ]);
       }
     }
-    const isSheetOnlyIssuedStage = stageKey === 'SLICING' || stageKey === 'PEELING';
+    const isSheetOnlyIssuedStage =
+      stageKey === 'SLICING' || stageKey === 'PEELING';
     let issuedForNextEntry = null;
     if (isSheetOnlyIssuedStage) {
       const sheetLikePriority = ['SHEETS', 'LEAVES', 'UNITS'];
@@ -3085,7 +3418,8 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
         : [];
 
     const currentWipStageRow = factoryCurrentWipByStageMap.get(stageKey) || {};
-    const throughputStageRow = productionThroughputByStageMap.get(stageKey) || {};
+    const throughputStageRow =
+      productionThroughputByStageMap.get(stageKey) || {};
 
     const selectFirstNonZero = (...candidates) => {
       for (const candidate of candidates) {
@@ -3123,7 +3457,11 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
               currentWipStageRow?.qtySqm
             );
 
-    if (stageKey === 'DRESSING' && currentAvailableStockQty === 0 && issueQty !== 0) {
+    if (
+      stageKey === 'DRESSING' &&
+      currentAvailableStockQty === 0 &&
+      issueQty !== 0
+    ) {
       currentAvailableStockQty = Number(issueQty || 0);
     }
 
@@ -3216,11 +3554,14 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
 
   const previousAllocationRate =
     previousOrders.totals.orderedQty > 0
-      ? (previousAllocation.allocatedQty / previousOrders.totals.orderedQty) * 100
+      ? (previousAllocation.allocatedQty / previousOrders.totals.orderedQty) *
+        100
       : 0;
 
   const avgOrderValue =
-    orders.ordersBooked > 0 ? orders.totals.orderedAmount / orders.ordersBooked : 0;
+    orders.ordersBooked > 0
+      ? orders.totals.orderedAmount / orders.ordersBooked
+      : 0;
 
   const previousAvgOrderValue =
     previousOrders.ordersBooked > 0
@@ -3237,10 +3578,11 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     0
   );
 
-  const previousProductionThroughputQty = filteredPreviousProductionThroughput.reduce(
-    (acc, row) => acc + Number(row.primaryQty || 0),
-    0
-  );
+  const previousProductionThroughputQty =
+    filteredPreviousProductionThroughput.reduce(
+      (acc, row) => acc + Number(row.primaryQty || 0),
+      0
+    );
 
   const yieldTotals = filteredYieldByStage.reduce(
     (acc, row) => {
@@ -3261,14 +3603,18 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
   );
 
   const yieldPercent =
-    yieldTotals.issuedQty > 0 ? (yieldTotals.doneQty / yieldTotals.issuedQty) * 100 : 0;
+    yieldTotals.issuedQty > 0
+      ? (yieldTotals.doneQty / yieldTotals.issuedQty) * 100
+      : 0;
   const previousYieldPercent =
     previousYieldTotals.issuedQty > 0
       ? (previousYieldTotals.doneQty / previousYieldTotals.issuedQty) * 100
       : 0;
 
   const approvedRatio =
-    approvedOrders.total > 0 ? approvedOrders.approved / approvedOrders.total : 0;
+    approvedOrders.total > 0
+      ? approvedOrders.approved / approvedOrders.total
+      : 0;
   const approvedQty = orders.totals.orderedQty * approvedRatio;
   const approvedAmount = orders.totals.orderedAmount * approvedRatio;
 
@@ -3313,7 +3659,9 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       : 0;
 
   const avgDispatchValue =
-    dispatchDocSummary.count > 0 ? dispatchDocSummary.value / dispatchDocSummary.count : 0;
+    dispatchDocSummary.count > 0
+      ? dispatchDocSummary.value / dispatchDocSummary.count
+      : 0;
   const previousAvgDispatchValue =
     previousDispatchDocSummary.count > 0
       ? previousDispatchDocSummary.value / previousDispatchDocSummary.count
@@ -3335,7 +3683,9 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     { unit: 'ROLLS', quantity: round2(inventory.totals.rolls || 0) },
     {
       unit: 'QUANTITY',
-      quantity: round2(inventory.totals.quantity || inventory.totals.units || 0),
+      quantity: round2(
+        inventory.totals.quantity || inventory.totals.units || 0
+      ),
     },
   ].map((row) => ({
     ...row,
@@ -3358,33 +3708,39 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     return Number(Number(value || 0).toFixed(precision));
   };
 
-  const damageByStageRows = filteredDamageByStageForWastageGraph.reduce((map, row) => {
-    const stageKey = String(row?.stage || '').toUpperCase();
-    if (!stageKey) return map;
+  const damageByStageRows = filteredDamageByStageForWastageGraph.reduce(
+    (map, row) => {
+      const stageKey = String(row?.stage || '').toUpperCase();
+      if (!stageKey) return map;
 
-    if (!map.has(stageKey)) {
-      map.set(stageKey, {
-        stage: stageKey,
-        unit: toUnitLabel(row?.unit),
-        wasteQty: 0,
-        damageQty: 0,
-        issuedQty: 0,
-        damageAmount: 0,
-      });
-    }
+      if (!map.has(stageKey)) {
+        map.set(stageKey, {
+          stage: stageKey,
+          unit: toUnitLabel(row?.unit),
+          wasteQty: 0,
+          damageQty: 0,
+          issuedQty: 0,
+          damageAmount: 0,
+        });
+      }
 
-    const current = map.get(stageKey);
-    current.wasteQty += Number(row?.wasteQty || 0);
-    current.damageQty += Number(row?.damageQty || 0);
-    current.issuedQty = Math.max(current.issuedQty, Number(row?.issuedQty || 0));
-    current.damageAmount += Number(row?.damageAmount || 0);
+      const current = map.get(stageKey);
+      current.wasteQty += Number(row?.wasteQty || 0);
+      current.damageQty += Number(row?.damageQty || 0);
+      current.issuedQty = Math.max(
+        current.issuedQty,
+        Number(row?.issuedQty || 0)
+      );
+      current.damageAmount += Number(row?.damageAmount || 0);
 
-    if (!current.unit || current.unit === 'UNITS') {
-      current.unit = toUnitLabel(row?.unit);
-    }
+      if (!current.unit || current.unit === 'UNITS') {
+        current.unit = toUnitLabel(row?.unit);
+      }
 
-    return map;
-  }, new Map());
+      return map;
+    },
+    new Map()
+  );
 
   const wastageByProcess = FACTORY_SUBMODULE_CARD_SPECS.map((spec) => {
     const stageKey = String(spec.sourceStage || spec.key || '').toUpperCase();
@@ -3398,7 +3754,8 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       unitLabel
     );
     const totalLoss = Number(wasteQty || 0) + Number(damageQty || 0);
-    const lossPercentage = issuedQty > 0 ? round2((totalLoss / issuedQty) * 100) : 0;
+    const lossPercentage =
+      issuedQty > 0 ? round2((totalLoss / issuedQty) * 100) : 0;
     const stageLabel = spec.label || formatStageLabel(stageKey);
 
     return {
@@ -3415,29 +3772,33 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     };
   });
 
-
-  const wastageByUnit = [...filteredDamageByStageForWastageGraph.reduce((map, row) => {
-    const unit = toUnitLabel(row?.unit);
-    if (!map.has(unit)) {
-      map.set(unit, {
-        unit,
-        wasteQty: 0,
-        issuedQty: 0,
-        damageAmount: 0,
-      });
-    }
-    const current = map.get(unit);
-    current.wasteQty += Number(row?.wasteQty || row?.damageQty || 0);
-    current.issuedQty += Number(row?.issuedQty || 0);
-    current.damageAmount += Number(row?.damageAmount || 0);
-    return map;
-  }, new Map()).values()]
+  const wastageByUnit = [
+    ...filteredDamageByStageForWastageGraph
+      .reduce((map, row) => {
+        const unit = toUnitLabel(row?.unit);
+        if (!map.has(unit)) {
+          map.set(unit, {
+            unit,
+            wasteQty: 0,
+            issuedQty: 0,
+            damageAmount: 0,
+          });
+        }
+        const current = map.get(unit);
+        current.wasteQty += Number(row?.wasteQty || row?.damageQty || 0);
+        current.issuedQty += Number(row?.issuedQty || 0);
+        current.damageAmount += Number(row?.damageAmount || 0);
+        return map;
+      }, new Map())
+      .values(),
+  ]
     .map((row) => ({
       unit: row.unit,
       wasteQty: round2(row.wasteQty),
       issuedQty: round2(row.issuedQty),
       damageAmount: round2(row.damageAmount),
-      wastePercentage: row.issuedQty > 0 ? round2((row.wasteQty / row.issuedQty) * 100) : 0,
+      wastePercentage:
+        row.issuedQty > 0 ? round2((row.wasteQty / row.issuedQty) * 100) : 0,
     }))
     .sort((a, b) => {
       if (Number(b.wastePercentage || 0) === Number(a.wastePercentage || 0)) {
@@ -3446,30 +3807,35 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       return Number(b.wastePercentage || 0) - Number(a.wastePercentage || 0);
     });
 
-  const wasteTrendByUnit = [...filteredWasteTrendRowsForWastageGraph.reduce((map, row) => {
-    const period = row?.period;
-    if (!period) return map;
-    const unit = toUnitLabel(row?.unit);
-    const key = `${period}__${unit}`;
-    if (!map.has(key)) {
-      map.set(key, {
-        period,
-        unit,
-        wasteQty: 0,
-        issuedQty: 0,
-      });
-    }
-    const current = map.get(key);
-    current.wasteQty += Number(row?.wasteQty || 0);
-    current.issuedQty += Number(row?.issuedQty || 0);
-    return map;
-  }, new Map()).values()]
+  const wasteTrendByUnit = [
+    ...filteredWasteTrendRowsForWastageGraph
+      .reduce((map, row) => {
+        const period = row?.period;
+        if (!period) return map;
+        const unit = toUnitLabel(row?.unit);
+        const key = `${period}__${unit}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            period,
+            unit,
+            wasteQty: 0,
+            issuedQty: 0,
+          });
+        }
+        const current = map.get(key);
+        current.wasteQty += Number(row?.wasteQty || 0);
+        current.issuedQty += Number(row?.issuedQty || 0);
+        return map;
+      }, new Map())
+      .values(),
+  ]
     .map((row) => ({
       period: row.period,
       unit: row.unit,
       wasteQty: round2(row.wasteQty),
       issuedQty: round2(row.issuedQty),
-      wastePercentage: row.issuedQty > 0 ? round2((row.wasteQty / row.issuedQty) * 100) : 0,
+      wastePercentage:
+        row.issuedQty > 0 ? round2((row.wasteQty / row.issuedQty) * 100) : 0,
     }))
     .sort((a, b) => {
       if (a.period === b.period) return a.unit.localeCompare(b.unit);
@@ -3483,7 +3849,9 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     activeSkus: Number(activeSkus || 0),
     deadStockValue: round2(deadStockValue || 0),
     wipValue: round2(wipTotals.amount),
-    wipQuantity: round2(wipTotals.qtySheets + wipTotals.qtySqm + wipTotals.qtyUnits),
+    wipQuantity: round2(
+      wipTotals.qtySheets + wipTotals.qtySqm + wipTotals.qtyUnits
+    ),
     wipQtyByStageSheets: round2(wipTotals.qtySheets),
     wipQtyByStageSqm: round2(wipTotals.qtySqm),
     inwardThisMonth: round2(inventoryMonthToDateInwardValue),
@@ -3530,7 +3898,9 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
     inwardThisMonthValue: round2(previousInventoryMonthToDateInwardValue),
     wipValue: round2(previousWipTotals.amount),
     wipQuantity: round2(
-      previousWipTotals.qtySheets + previousWipTotals.qtySqm + previousWipTotals.qtyUnits
+      previousWipTotals.qtySheets +
+        previousWipTotals.qtySqm +
+        previousWipTotals.qtyUnits
     ),
     productionOutput: round2(previousProductionThroughputQty),
     yieldPercent: round2(previousYieldPercent),
@@ -3555,16 +3925,31 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       kpis.inwardThisMonthValue,
       previousKpis.inwardThisMonthValue
     ),
-    lowStockItems: calculatePercentChange(kpis.lowStockItems, previousKpis.lowStockItems),
-    activeSkus: calculatePercentChange(kpis.activeSkus, previousKpis.activeSkus),
-    deadStockValue: calculatePercentChange(kpis.deadStockValue, previousKpis.deadStockValue),
+    lowStockItems: calculatePercentChange(
+      kpis.lowStockItems,
+      previousKpis.lowStockItems
+    ),
+    activeSkus: calculatePercentChange(
+      kpis.activeSkus,
+      previousKpis.activeSkus
+    ),
+    deadStockValue: calculatePercentChange(
+      kpis.deadStockValue,
+      previousKpis.deadStockValue
+    ),
     wipValue: calculatePercentChange(kpis.wipValue, previousKpis.wipValue),
-    wipQuantity: calculatePercentChange(kpis.wipQuantity, previousKpis.wipQuantity),
+    wipQuantity: calculatePercentChange(
+      kpis.wipQuantity,
+      previousKpis.wipQuantity
+    ),
     productionOutput: calculatePercentChange(
       kpis.productionOutput,
       previousKpis.productionOutput
     ),
-    yieldPercent: calculatePercentChange(kpis.yieldPercent, previousKpis.yieldPercent),
+    yieldPercent: calculatePercentChange(
+      kpis.yieldPercent,
+      previousKpis.yieldPercent
+    ),
     ordersBookedMtd: calculatePercentChange(
       kpis.ordersBookedMtd,
       previousKpis.ordersBookedMtd
@@ -3577,8 +3962,14 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       kpis.openOrderValue,
       previousKpis.openOrderValue
     ),
-    allocationRate: calculatePercentChange(kpis.allocationRate, previousKpis.allocationRate),
-    avgOrderValue: calculatePercentChange(kpis.avgOrderValue, previousKpis.avgOrderValue),
+    allocationRate: calculatePercentChange(
+      kpis.allocationRate,
+      previousKpis.allocationRate
+    ),
+    avgOrderValue: calculatePercentChange(
+      kpis.avgOrderValue,
+      previousKpis.avgOrderValue
+    ),
     dispatchRevenueMtd: calculatePercentChange(
       kpis.dispatchRevenueMtd,
       previousKpis.dispatchRevenueMtd
@@ -3591,7 +3982,10 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
       kpis.packedNotDispatched,
       previousKpis.packedNotDispatched
     ),
-    dispatchRate: calculatePercentChange(kpis.dispatchRate, previousKpis.dispatchRate),
+    dispatchRate: calculatePercentChange(
+      kpis.dispatchRate,
+      previousKpis.dispatchRate
+    ),
     avgDispatchValue: calculatePercentChange(
       kpis.avgDispatchValue,
       previousKpis.avgDispatchValue
@@ -3671,7 +4065,6 @@ export const fetchDashboardAnalyticsData = async (query = {}) => {
         grades: slicerOptions.grades,
         suppliers: slicerOptions.suppliers,
         customers: slicerOptions.customers,
-        photoNos: slicerOptions.photoNos,
         statuses: {
           orderStatus: Object.values(order_status),
           dispatchStatus: ['PENDING', 'IN TRANSIT', 'DELIVERED'],
