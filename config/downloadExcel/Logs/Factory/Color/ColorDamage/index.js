@@ -132,7 +132,7 @@ export const createFactoryColorDamageExcel = async (newData, req, res) => {
       { header: 'Issued For', key: 'issued_for', width: 15 },
       { header: 'Item Name', key: 'item_name', width: 24 },
       { header: 'Item Sub-Category.', key: 'item_sub_category', width: 20 },
-      { header: 'Issue Status', key: 'issue_status', width: 15 },
+      // { header: 'Issue Status', key: 'issue_status', width: 15 },
       { header: 'Product Type', key: 'product_type', width: 15 },
       { header: 'Group No', key: 'group_no', width: 12 },
       { header: 'Pressing ID', key: 'pressing_id', width: 15 },
@@ -176,10 +176,15 @@ export const createFactoryColorDamageExcel = async (newData, req, res) => {
       const issueForColor = item.issue_for_color_details ?? {};
       const pressingDetails = issueForColor.pressing_details ?? {};
       const orderDetails = issueForColor.order_details ?? {};
-      const orderItemDetails = issueForColor.order_item_details ?? {};
+      const orderItemDetails =
+        item.order_item_details ??
+        issueForColor.order_item_details ??
+        {};
       const consumed = issueForColor.pressing_done_consumed_items_details ?? [];
+      const seriesItem = item.series_items?.[0] ?? {};
+      const decorativeItem = item.decorative_items?.[0] ?? {};
 
-      const firstGroup = consumed?.[0]?.group_details?.[0] || {};
+      const firstGroup = consumed?.[0]?.group_details?.[0] ?? issueForColor.grouping_details ?? {};
 
 
       const toDate = d => (d ? new Date(d).toLocaleDateString() : '');
@@ -191,7 +196,7 @@ export const createFactoryColorDamageExcel = async (newData, req, res) => {
         issued_for: issueForColor.issued_for ?? '',
         item_name: firstGroup?.item_name ?? '',
         item_sub_category: firstGroup.item_sub_category_name ?? '',
-        issue_status: item.issue_status ?? '',
+        // issue_status: item.issue_status ?? '',
         product_type: pressingDetails.product_type ?? '',
         group_no: pressingDetails.group_no ?? '',
         pressing_id: pressingDetails.pressing_id ?? '',
@@ -215,9 +220,18 @@ export const createFactoryColorDamageExcel = async (newData, req, res) => {
 
 
         order_date: toDate(orderDetails.orderDate),
-        item_no: orderItemDetails.item_no ?? '',
+        item_no:
+          orderItemDetails.item_no ??
+          seriesItem.item_no ??
+          decorativeItem.item_no ??
+          '',
         series_product: orderDetails.series_product ?? '',
-        photo_no: firstGroup.photo_no ?? '',
+        photo_no:
+          orderItemDetails.photo_number ??
+          seriesItem.photo_number ??
+          decorativeItem.photo_number ??
+          issueForColor.grouping_details?.photo_no ??
+          '',
         pressing_length: pressingDetails.length ?? '',
         pressing_width: pressingDetails.width ?? '',
         pressing_thickness: pressingDetails.thickness ?? '',

@@ -596,6 +596,7 @@ export const fleeceLogsCsv = catchAsync(async (req, res) => {
   const match_query = {
     ...filterData,
     ...search_query,
+    available_sqm: { $ne: 0 },
   };
 
   // Build sort options
@@ -613,15 +614,7 @@ export const fleeceLogsCsv = catchAsync(async (req, res) => {
       .json(new ApiResponse(StatusCodes.NOT_FOUND, 'NO Data found...'));
   }
 
-  console.log(allData.length);
-  console.log(
-    'FILTER USED IN CSV EXPORT:',
-    JSON.stringify(filterData, null, 2)
-  );
-  console.log('SEARCH QUERY USED:', JSON.stringify(search_query, null, 2));
-  console.log('FINAL MATCH QUERY:', JSON.stringify(match_query, null, 2));
   const excelLink = await createFleeceLogsExcel(allData);
-  console.log('link => ', excelLink);
 
   return res.json(
     new ApiResponse(StatusCodes.OK, 'Csv downloaded successfully...', excelLink)

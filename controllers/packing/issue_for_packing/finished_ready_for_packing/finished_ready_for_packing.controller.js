@@ -72,41 +72,44 @@ const issued_from_issue_for_map = {
 };
 
 export const packing_customer_name_list = catchAsync(async (req, res, next) => {
-  const unfinishedPackingOwners = await finished_ready_for_packing_model.aggregate([
-    {
-      $match: {
-        is_packing_done: false,
+  const unfinishedPackingOwners =
+    await finished_ready_for_packing_model.aggregate([
+      {
+        $match: {
+          is_packing_done: false,
+        },
       },
-    },
-    {
-      $lookup: {
-        from: 'orders',
-        localField: 'order_id',
-        foreignField: '_id',
-        as: 'order_details',
-        pipeline: [
-          {
-            $project: {
-              owner_name: 1,
+      {
+        $lookup: {
+          from: 'orders',
+          localField: 'order_id',
+          foreignField: '_id',
+          as: 'order_details',
+          pipeline: [
+            {
+              $project: {
+                owner_name: 1,
+              },
             },
-          },
-        ],
+          ],
+        },
       },
-    },
-    {
-      $unwind: {
-        path: '$order_details',
-        preserveNullAndEmptyArrays: false,
+      {
+        $unwind: {
+          path: '$order_details',
+          preserveNullAndEmptyArrays: false,
+        },
       },
-    },
-    {
-      $group: {
-        _id: '$order_details.owner_name',
+      {
+        $group: {
+          _id: '$order_details.owner_name',
+        },
       },
-    },
-  ]);
+    ]);
 
-  const ownerNames = unfinishedPackingOwners.map((item) => item._id).filter(Boolean);
+  const ownerNames = unfinishedPackingOwners
+    .map((item) => item._id)
+    .filter(Boolean);
 
   const customerList = await customer_model.aggregate([
     {
@@ -176,7 +179,6 @@ export const add_finished_ready_for_packing = catchAsync(async (req, res) => {
   }
 
   const issued_from_model = issued_from_map[issued_from];
-
 
   if (!issued_from_model) {
     throw new ApiError(StatusCodes.BAD_REQUEST, 'Invalid issued from type.');
@@ -583,6 +585,46 @@ export const fetch_all_finished_ready_for_packing = catchAsync(
       },
     };
 
+    const aggOrderItemLookups = [
+      {
+        $lookup: {
+          from: 'raw_order_item_details',
+          localField: 'order_item_id',
+          foreignField: '_id',
+          as: 'raw_item',
+          pipeline: [{ $project: { photo_number: 1 } }],
+        },
+      },
+      {
+        $lookup: {
+          from: 'decorative_order_item_details',
+          localField: 'order_item_id',
+          foreignField: '_id',
+          as: 'deco_item',
+          pipeline: [{ $project: { photo_number: 1 } }],
+        },
+      },
+      {
+        $lookup: {
+          from: 'series_product_order_item_details',
+          localField: 'order_item_id',
+          foreignField: '_id',
+          as: 'series_item',
+          pipeline: [{ $project: { photo_number: 1 } }],
+        },
+      },
+      {
+        $addFields: {
+          order_item_details: {
+            $first: {
+              $concatArrays: ['$raw_item', '$deco_item', '$series_item'],
+            },
+          },
+        },
+      },
+      { $project: { raw_item: 0, deco_item: 0, series_item: 0 } },
+    ];
+
     const aggCreatedByLookup = {
       $lookup: {
         from: 'users',
@@ -672,6 +714,7 @@ export const fetch_all_finished_ready_for_packing = catchAsync(
       aggUnwindGroupingDetails,
       aggOrderDetails,
       aggUnwindOrderDetails,
+      ...aggOrderItemLookups,
       aggCreatedByLookup,
       aggCreatedByUnwind,
       aggUpdatedByLookup,

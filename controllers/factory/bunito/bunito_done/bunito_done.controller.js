@@ -867,6 +867,30 @@ export const download_excel_bunito_done = catchAsync(async (req, res) => {
       preserveNullAndEmptyArrays: true,
     },
   };
+  const aggLookupBunitoHistory = {
+    $lookup: {
+      from: 'bunito_history_details',
+      let: { doneId: '$_id' },
+      pipeline: [
+        {
+          $match: {
+            $expr: {
+              $eq: ['$issued_item_id', '$$doneId'],
+            },
+          },
+        },
+        { $sort: { updatedAt: -1, _id: -1 } },
+        { $limit: 1 },
+      ],
+      as: 'bunito_history_details',
+    },
+  };
+  const aggUnwindBunitoHistory = {
+    $unwind: {
+      path: '$bunito_history_details',
+      preserveNullAndEmptyArrays: true,
+    },
+  };
   const aggMatch = {
     $match: {
       ...match_query,
@@ -888,6 +912,8 @@ export const download_excel_bunito_done = catchAsync(async (req, res) => {
     aggCommonMatch,
     aggLookUpIssuedDetails,
     aggIssuedCncDetailsUnwind,
+    aggLookupBunitoHistory,
+    aggUnwindBunitoHistory,
     aggCreatedByLookup,
     aggCreatedByUnwind,
     aggUpdatedByLookup,
@@ -899,7 +925,7 @@ export const download_excel_bunito_done = catchAsync(async (req, res) => {
   ]; // aggregation pipiline
 
   const bunito_done_list =
-    await bunito_done_details_model.aggregate(listAggregate);
+    await bunito_done_details_model.aggregate(listAggregate).allowDiskUse(true);
 
   await createFactoryBunitoDoneExcel(bunito_done_list, req, res);
 });
@@ -966,6 +992,15 @@ export const download_excel_bunito_history = catchAsync(async (req, res) => {
     },
   };
 
+  const aggLookUpDoneDetails = {
+    $lookup: {
+      from: 'bunito_done_details',
+      localField: 'issued_item_id',
+      foreignField: '_id',
+      as: 'bunito_done_details',
+    },
+  };
+
   const aggCreatedByLookup = {
     $lookup: {
       from: 'users',
@@ -1026,6 +1061,12 @@ export const download_excel_bunito_history = catchAsync(async (req, res) => {
       preserveNullAndEmptyArrays: true,
     },
   };
+  const aggDoneDetailsUnwind = {
+    $unwind: {
+      path: '$bunito_done_details',
+      preserveNullAndEmptyArrays: true,
+    },
+  };
   const aggMatch = {
     $match: {
       ...match_query,
@@ -1045,6 +1086,8 @@ export const download_excel_bunito_history = catchAsync(async (req, res) => {
 
   const listAggregate = [
     // aggCommonMatch,
+    aggLookUpDoneDetails,
+    aggDoneDetailsUnwind,
     aggLookUpIssuedDetails,
     aggIssuedCncDetailsUnwind,
     aggCreatedByLookup,
@@ -1058,6 +1101,6 @@ export const download_excel_bunito_history = catchAsync(async (req, res) => {
   ]; // aggregation pipiline
 
   const bunito_history_list =
-    await bunito_history_model.aggregate(listAggregate);
+    await bunito_history_model.aggregate(listAggregate).allowDiskUse(true);
   await createFactoryBunitoHistoryExcel(bunito_history_list, req, res);
 });

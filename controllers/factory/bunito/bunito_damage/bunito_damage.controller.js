@@ -587,6 +587,30 @@ export const download_excel_bunito_damage = catchAsync(async (req, res) => {
       preserveNullAndEmptyArrays: true,
     },
   };
+  const aggLookupBunitoHistory = {
+    $lookup: {
+      from: 'bunito_history_details',
+      let: { doneId: '$bunito_done_id' },
+      pipeline: [
+        {
+          $match: {
+            $expr: {
+              $eq: ['$issued_item_id', '$$doneId'],
+            },
+          },
+        },
+        { $sort: { updatedAt: -1, _id: -1 } },
+        { $limit: 1 },
+      ],
+      as: 'bunito_history_details',
+    },
+  };
+  const aggUnwindBunitoHistory = {
+    $unwind: {
+      path: '$bunito_history_details',
+      preserveNullAndEmptyArrays: true,
+    },
+  };
   const aggMatch = {
     $match: {
       ...match_query,
@@ -609,6 +633,8 @@ export const download_excel_bunito_damage = catchAsync(async (req, res) => {
     aggUnwindCncDoneDetails,
     aggLookUpIssueForCncDetails,
     aggUnwindIssueForCncDetails,
+    aggLookupBunitoHistory,
+    aggUnwindBunitoHistory,
     aggCreatedByLookup,
     aggCreatedByUnwind,
     aggUpdatedByLookup,
@@ -619,6 +645,8 @@ export const download_excel_bunito_damage = catchAsync(async (req, res) => {
     // aggLimit,
   ]; // aggregation pipiline
 
-  const bunito_damage_list = await bunito_damage_model.aggregate(listAggregate);
+  const bunito_damage_list = await bunito_damage_model
+    .aggregate(listAggregate)
+    .allowDiskUse(true);
   await createFactoryBunitoDamageExcel(bunito_damage_list, req, res);
 });

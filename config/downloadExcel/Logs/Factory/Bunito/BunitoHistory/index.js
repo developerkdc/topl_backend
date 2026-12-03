@@ -121,7 +121,7 @@ export const createFactoryBunitoHistoryExcel = async (data, req, res) => {
       
       { header: 'Sr. No', key: 'sr_no', width: 8 },
       { header: 'Issued For', key: 'issued_for', width: 15 },
-      { header: 'Issue Status', key: 'issue_status', width: 15 },
+      // { header: 'Issue Status', key: 'issue_status', width: 15 },
       { header: 'Issued From', key: 'issued_from', width: 20 },
       { header: 'Issued Sheets', key: 'issued_sheets', width: 15 },
       { header: 'Issued SQM', key: 'issued_sqm', width: 15 },
@@ -139,7 +139,7 @@ export const createFactoryBunitoHistoryExcel = async (data, req, res) => {
       { header: 'Group No', key: 'group_no', width: 15 },
       { header: 'Item Name', key: 'item_name', width: 25 },
       { header: 'Item Sub-Category', key: 'item_sub_category', width: 20 },
-      { header: 'Series Product', key: 'series_product', width: 18 },
+      // { header: 'Series Product', key: 'series_product', width: 18 },
 
       { header: 'Pressing Date', key: 'pressing_date', width: 18 },
       { header: 'Pressing Instr.', key: 'pressing_instructions', width: 25 },
@@ -175,12 +175,18 @@ export const createFactoryBunitoHistoryExcel = async (data, req, res) => {
 
     const rows = [];
 
+    const unwrapDoc = val =>
+      (Array.isArray(val) ? val[0] : val) ?? {};
+
     for (const bunito of Object.values(data ?? {})) {
-      const issue = bunito.issue_for_bunito_details ?? {};
+      const issue = unwrapDoc(bunito.issue_for_bunito_details);
+      const bunitoDone = unwrapDoc(bunito.bunito_done_details);
       const pressing = issue.pressing_details ?? {};
       const order = issue.order_details ?? {};
       const orderItem = issue.order_item_details ?? {};
-      const consumed = issue.pressing_done_consumed_items_details ?? [];
+      const consumed = Array.isArray(issue.pressing_done_consumed_items_details)
+        ? issue.pressing_done_consumed_items_details
+        : [];
       const firstGroup = consumed?.[0]?.group_details?.[0] ?? {};
 
       /* arrays --------------------------------------------------------- */
@@ -193,12 +199,16 @@ export const createFactoryBunitoHistoryExcel = async (data, req, res) => {
 
       /* helper */
       const toDate = d => (d ? new Date(d).toLocaleDateString() : '');
+      // const issueStatus =
+      //   bunito.issue_status
+      //   ?? bunitoDone.issue_status
+      //   ?? '';
 
       rows.push({
         /* original ----------------------------------------------------- */
         sr_no: bunito.sr_no ?? '',
-        issued_for: bunito.issued_for ?? '',
-        issue_status: bunito.issue_status ?? '',
+        issued_for: bunito.issued_for ?? issue.issued_for ?? '',
+        // issue_status: issueStatus,
 
         issued_from: issue.issued_from ?? '',
         issued_sheets: issue.issued_sheets ?? '',
@@ -213,11 +223,15 @@ export const createFactoryBunitoHistoryExcel = async (data, req, res) => {
         order_type: order.order_type ?? '',
 
         product_type: pressing.product_type ?? '',
-        photo_no: firstGroup.photo_no ?? '',
-        group_no: pressing.group_no ?? '',
+        photo_no:
+          firstGroup.photo_no
+          ?? issue.grouping_details?.photo_no
+          ?? orderItem.photo_number
+          ?? '',
+        group_no: pressing.group_no ?? firstGroup.group_no ?? '',
         item_name: firstGroup.item_name ?? '',
         item_sub_category: firstGroup.item_sub_category_name ?? '',
-        series_product: order.series_product ?? '',
+        // series_product: order.series_product ?? '',
 
         pressing_date: toDate(pressing.pressing_date),
         pressing_instructions: pressing.pressing_instructions ?? '',
@@ -231,8 +245,10 @@ export const createFactoryBunitoHistoryExcel = async (data, req, res) => {
         factory_remark: bunito.factory_remark ?? '',
         damage_remark: bunito.damage_remark ?? '',
 
-      
-        bunito_date: toDate(bunito.bunito_date),
+        bunito_date: toDate(
+          bunito.bunito_date
+          || bunitoDone.bunito_date
+        ),
         order_date: toDate(order.orderDate),
         item_no: orderItem.item_no ?? '',
 

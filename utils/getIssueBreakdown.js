@@ -61,9 +61,14 @@ const resolvePhotoNoId = async (item_details) => {
     if (item_details?.photo_no_id) {
         return item_details.photo_no_id;
     }
-    if (item_details?.group_number) {
+
+    const group_key = item_details?.group_no || item_details?.group_number;
+    if (group_key) {
         const grouping_item = await grouping_done_items_details_model
-            .findOne({ group_number: item_details.group_number })
+            .findOne({
+                $or: [{ group_no: group_key }, { group_number: group_key }],
+                photo_no_id: { $ne: null },
+            })
             .select('photo_no_id')
             .lean();
         return grouping_item?.photo_no_id || null;
@@ -84,11 +89,14 @@ export const getIssueBreakdownForItem = async ({
     }
 
     const photo_no_id = await resolvePhotoNoId(item_details);
+    const group_key = item_details?.group_no || item_details?.group_number || null;
 
-    const photo_info = await photoModel
-        .findById(photo_no_id)
-        .select('no_of_sheets available_no_of_sheets photo_number')
-        .lean();
+    const photo_info = photo_no_id
+        ? await photoModel
+            .findById(photo_no_id)
+            .select('no_of_sheets available_no_of_sheets photo_number')
+            .lean()
+        : null;
 
     let breakdown = [];
     if (historyModel && historyMatchField) {
@@ -114,13 +122,24 @@ export const getIssueBreakdownForItem = async ({
         ]);
     }
 
-    const reserved_for_order_sheets = await getPhotoReservedSheets(photo_no_id);
+    // Prefer group-scoped reservation (matches tapping/pressing). Fall back to photo-level sum when no group.
+    const reserved_orders = group_key
+        ? await getReservedOrdersForGroupNo(group_key)
+        : [];
+
+    const reserved_for_order_sheets = group_key
+        ? reserved_orders.reduce((sum, order) => sum + (order.reserved_sheets || 0), 0)
+        : await getPhotoReservedSheets(photo_no_id);
 
     return {
         available_sheets: item_details?.available_details?.no_of_sheets ?? 0,
+        has_photo: Boolean(photo_info),
+        photo_no: photo_info?.photo_number ?? item_details?.photo_no ?? null,
+        group_no: group_key,
         group_total_sheets: photo_info?.no_of_sheets ?? null,
         group_available_sheets: photo_info?.available_no_of_sheets ?? null,
         reserved_for_order_sheets,
+        reserved_orders,
         issued_sample_sheets: breakdown.find((b) => b._id === 'SAMPLE')?.total_sheets || 0,
         issued_stock_sheets: breakdown.find((b) => b._id === 'STOCK')?.total_sheets || 0,
         issued_order_sheets: breakdown.find((b) => b._id === 'ORDER')?.total_sheets || 0,
@@ -131,7 +150,10 @@ export const resolvePhotoNoIdFromGroupNo = async (group_number) => {
     if (!group_number) return null;
 
     const grouping_item = await grouping_done_items_details_model
-        .findOne({ group_number })
+        .findOne({
+            $or: [{ group_no: group_number }, { group_number }],
+            photo_no_id: { $ne: null },
+        })
         .select('photo_no_id')
         .lean();
 

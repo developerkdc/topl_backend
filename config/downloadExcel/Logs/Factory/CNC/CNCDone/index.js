@@ -128,7 +128,7 @@ export const createFactoryCNCDoneExcel = async (newData, req, res) => {
       { header: 'Owner Name', key: 'owner_name', width: 20 }, // new
       { header: 'Order No', key: 'order_no', width: 14 }, // new
       { header: 'Item No', key: 'item_no', width: 12 }, // new
-      { header: 'Series Product', key: 'series_product', width: 18 }, // new
+      // { header: 'Series Product', key: 'series_product', width: 18 }, // new
       { header: 'Group No', key: 'group_no', width: 12 },
       { header: 'Photo No', key: 'photo_no', width: 12 }, // new
       { header: 'Length', key: 'length', width: 10 },
@@ -170,6 +170,7 @@ export const createFactoryCNCDoneExcel = async (newData, req, res) => {
       const itemDet = issue.order_item_details || {};
       const press = issue.pressing_details || {};
       const groupDet = issue.pressing_done_consumed_items_details?.[0]?.group_details?.[0] || {};
+      const groupingDet = issue.grouping_details || {};
       const available = item.available_details || {};
       const createdUser = item.created_by || {};
       const updatedUser = item.updated_by || {};
@@ -185,9 +186,9 @@ export const createFactoryCNCDoneExcel = async (newData, req, res) => {
         owner_name: order.owner_name || '',
         order_no: order.order_no || '',
         item_no: itemDet.item_no || '',
-        series_product: order.series_product || '',
+        // series_product: order.series_product || '',
         group_no: groupDet.group_no || '',
-        photo_no: groupDet.photo_no || '',
+        photo_no: groupDet.photo_no || groupingDet.photo_no || order.photo_number || '',
         length: press.length || '',
         width: press.width || '',
         thickness: press.thickness || '',

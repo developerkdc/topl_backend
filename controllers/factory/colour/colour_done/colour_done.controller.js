@@ -960,6 +960,14 @@ export const download_excel_color_history = catchAsync(async (req, res) => {
       as: 'issue_for_colour_details',
     },
   };
+  const aggLookUpDoneDetails = {
+    $lookup: {
+      from: 'color_done_details',
+      localField: 'issued_item_id',
+      foreignField: '_id',
+      as: 'color_done_details',
+    },
+  };
 
   const aggCreatedByLookup = {
     $lookup: {
@@ -1021,6 +1029,12 @@ export const download_excel_color_history = catchAsync(async (req, res) => {
       preserveNullAndEmptyArrays: true,
     },
   };
+  const aggDoneDetailsUnwind = {
+    $unwind: {
+      path: '$color_done_details',
+      preserveNullAndEmptyArrays: true,
+    },
+  };
   const aggMatch = {
     $match: {
       ...match_query,
@@ -1042,6 +1056,8 @@ export const download_excel_color_history = catchAsync(async (req, res) => {
     // aggCommonMatch,
     aggLookUpIssuedDetails,
     aggIssuedCncDetailsUnwind,
+    aggLookUpDoneDetails,
+    aggDoneDetailsUnwind,
     aggCreatedByLookup,
     aggCreatedByUnwind,
     aggUpdatedByLookup,

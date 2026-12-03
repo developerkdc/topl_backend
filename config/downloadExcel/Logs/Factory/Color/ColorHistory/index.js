@@ -172,10 +172,15 @@ export const createFactoryColorHistoryExcel = async (data, req, res) => {
       const issue = col.issue_for_colour_details ?? {};
       const pressing = issue.pressing_details ?? {};
       const order = issue.order_details ?? {};
-      const orderItem = issue.order_item_details ?? {};
+      const orderItem =
+        issue.order_item_details ??
+        col.order_item_details ??
+        {};
       const consumed = issue.pressing_done_consumed_items_details ?? [];
-
-      const firstGroup = consumed?.[0]?.group_details?.[0] ?? {};
+      const firstGroup =
+        consumed?.[0]?.group_details?.[0] ??
+        issue.grouping_details ??
+        {};
 
       /* helpers */
       const toDate = d => (d ? new Date(d).toLocaleDateString() : '');
@@ -204,7 +209,7 @@ export const createFactoryColorHistoryExcel = async (data, req, res) => {
         customer: order.owner_name ?? '',
         order_type: order.order_type ?? '',
         product_type: pressing.product_type ?? '',
-        group_no: pressing.group_no ?? '',
+        group_no: pressing.group_no ?? firstGroup.group_no ?? '',
         series_code: pressing.series_product_code ?? '',
         pressing_date: toDate(pressing.pressing_date),
         pressing_instructions: pressing.pressing_instructions ?? '',
@@ -218,11 +223,18 @@ export const createFactoryColorHistoryExcel = async (data, req, res) => {
         damage_remark: col.damage_remark ?? '',
 
         /* 🆕 new -------------------------------------------------------- */
-        color_date: toDate(col.colour_date),
+        color_date: toDate(
+          col.color_done_details?.color_date ?? col.color_date
+        ),
         order_date: toDate(order.orderDate),
         item_no: orderItem.item_no ?? '',
         series_product: order.series_product ?? '',
-        photo_no: firstGroup.photo_no ?? '',
+        photo_no:
+          firstGroup.photo_no ??
+          orderItem.photo_number ??
+          orderItem.photo_no ??
+          issue.grouping_details?.photo_no ??
+          '',
         pressing_length: pressing.length ?? '',
         pressing_width: pressing.width ?? '',
         pressing_thickness: pressing.thickness ?? '',

@@ -160,7 +160,8 @@ export const createFactoryCanvasHistoryExcel = async (data, req, res) => {
       { header: 'Order Category', key: 'order_category', width: 18 },
       { header: 'Customer Name', key: 'customer_name', width: 22 },
       { header: 'Item No', key: 'item_no', width: 12 },   // 🆕
-      { header: 'Series Product', key: 'series_product', width: 18 },   // 🆕
+      // { header: 'Series Product', key: 'series_product', width: 18 },   // 🆕
+      { header: 'Product Type', key: 'series_product', width: 18 },
       { header: 'Series Code', key: 'series_product_code', width: 18 },
 
 
@@ -198,11 +199,11 @@ export const createFactoryCanvasHistoryExcel = async (data, req, res) => {
         issued_for: issue.issued_for ?? '',
         issue_status: canvas.issue_status ?? '',
 
-        canvas_date: toDate(canvas.canvas_date),
+        canvas_date: toDate(canvas.canvas_done_details.canvas_date),
         order_date: toDate(order.orderDate),
 
         product_type: pressing.product_type ?? '',
-        photo_no: firstGroup.photo_no ?? '',
+        photo_no: issue.grouping_details?.photo_no ?? orderItem.photo_number ?? '',
         group_no: pressing.group_no ?? '',
         item_name: firstGroup.item_name ?? '',
         item_sub_category: firstGroup.item_sub_category_name ?? '',
@@ -229,7 +230,7 @@ export const createFactoryCanvasHistoryExcel = async (data, req, res) => {
         order_category: order.order_category ?? '',
         customer_name: order.owner_name ?? '',
         item_no: orderItem.item_no ?? '',
-        series_product: order.series_product ?? '',
+        series_product: order.series_product ?? issue.pressing_details.product_type ?? '',
         series_product_code: pressing.series_product_code ?? '',
 
 

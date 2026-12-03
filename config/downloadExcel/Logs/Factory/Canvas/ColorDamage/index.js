@@ -122,7 +122,7 @@ export const createFactoryColorDamageExcel = async (newData, req, res) => {
     worksheet.columns = [
       { header: 'Sr. No', key: 'sr_no', width: 8 },
       { header: 'Issued From', key: 'issued_from', width: 15 },
-      { header: 'Issued For', key: 'issued_for', width: 15 },
+      // { header: 'Issued For', key: 'issued_for', width: 15 },
       { header: 'Issue Status', key: 'issue_status', width: 15 },
       { header: 'Product Type', key: 'product_type', width: 15 },
       { header: 'Group No', key: 'group_no', width: 12 },
@@ -167,7 +167,7 @@ export const createFactoryColorDamageExcel = async (newData, req, res) => {
         sr_no: item.sr_no,
         issued_from: issue.issued_from ?? '',
         issued_for: issue.issued_for ?? '',
-        issue_status: item.issue_status ?? '',
+        // issue_status: item.issue_status ?? '',
 
         product_type: pressing.product_type ?? '',
         group_no: pressing.group_no ?? '',
