@@ -913,6 +913,22 @@ export const fetch_single_packing_done_item = catchAsync(async (req, res) => {
               localField: 'issue_for_packing_id',
               foreignField: '_id',
               as: 'issue_for_packing_details',
+              pipeline: [
+                {
+                  $lookup: {
+                    from: 'grouping_done_items_details',
+                    localField: 'group_no',
+                    foreignField: 'group_no',
+                    as: 'grouping_details',
+                  },
+                },
+                {
+                  $unwind: {
+                    path: '$grouping_details',
+                    preserveNullAndEmptyArrays: true,
+                  },
+                },
+              ],
             },
           },
           {

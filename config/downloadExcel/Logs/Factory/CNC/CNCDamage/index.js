@@ -135,6 +135,7 @@ export const createFactoryCNCDamageExcel = async (newData, req, res) => {
       const order = issue.order_details || {};
       const orderItem = issue.order_item_details || {};
       const press = issue.pressing_details || {};
+      const groupingDet = issue.grouping_details || {};
       const groupDet = issue.pressing_done_consumed_items_details?.[0]?.group_details?.[0] || {};
       const cncDone = item.cnc_done_details || {};
 
@@ -149,9 +150,18 @@ export const createFactoryCNCDamageExcel = async (newData, req, res) => {
         owner_name: order.owner_name || '',
         order_no: order.order_no || '',
         item_no: orderItem.item_no || '',
-        series_product: order.series_product || '',
+        series_product:
+          item.product_type ||
+          press.product_type ||
+          cncDone.product_type ||
+          order.series_product ||
+          '',
         group_no: groupDet.group_no || '',
-        photo_no: groupDet.photo_no || '',
+        photo_no:
+          groupDet.photo_no ||
+          groupingDet.photo_no ||
+          orderItem.photo_number ||
+          '',
         length: press.length || '',
         width: press.width || '',
         thickness: press.thickness || '',
@@ -163,7 +173,7 @@ export const createFactoryCNCDamageExcel = async (newData, req, res) => {
         cnc_sqm: item.sqm || '',
         product_type: press.product_type || '',
         pressing_date: press.pressing_date ? new Date(press.pressing_date).toLocaleDateString() : '',
-        item_remark: orderItem.remark || '',
+        item_remark: orderItem.remark || cncDone.remark || '',
         /* audit ----------------------------------------------- */
         created_by: item.created_by?.user_name ||
           `${item.created_by?.first_name || ''} ${item.created_by?.last_name || ''}`.trim(),

@@ -143,7 +143,8 @@ export const createFactoryGroupingHistoryExcel = async (details, req, res) => {
 
   // Define headers
   const headers = [
-    { header: 'Issued For', key: 'issue_status', width: 20 },
+    { header: 'Issued For', key: 'issued_for', width: 20 },
+    { header: 'Issue Date', key: 'issued_date', width: 20 },
     { header: 'Order Date', key: 'order_date', width: 20 },
     { header: 'Customer Name', key: 'customer_name', width: 25 },
     { header: 'Order No', key: 'order_no', width: 20 },
@@ -190,10 +191,15 @@ export const createFactoryGroupingHistoryExcel = async (details, req, res) => {
     const orderItemDetails = item.order_item_details || {};
     // const decorativeOrderItem = item.decorative_order_item_details || {};
     const row = worksheet.addRow({
-      issue_status: item.issue_status || '',
+      issued_for: item.issued_for
+        ? String(item.issued_for).toUpperCase()
+        : '',
+      issued_date: item.issued_date
+        ? new Date(item.issued_date).toLocaleDateString()
+        : '-',
       order_date: orderDetails.orderDate
         ? new Date(orderDetails.orderDate).toLocaleDateString()
-        : '',
+        : '-',
       customer_name: orderDetails.owner_name || '',
       order_no: orderDetails.order_no || '',
       order_item_no: orderItemDetails.item_no || '',

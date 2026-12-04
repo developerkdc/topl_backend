@@ -200,7 +200,9 @@ export const updatePhoto = catchAsync(async (req, res, next) => {
       groupLocked &&
       hasPhotoGroupAssignmentChanged(fetchPhotoData, other_details)
     ) {
-      return next(new ApiError(PHOTO_GROUP_NO_LOCK_MESSAGE, StatusCodes.BAD_REQUEST));
+      return next(
+        new ApiError(PHOTO_GROUP_NO_LOCK_MESSAGE, StatusCodes.BAD_REQUEST)
+      );
     }
 
     const photoData = {
@@ -613,17 +615,13 @@ export const fetchSinglePhoto = catchAsync(async (req, res, next) => {
   const photo = photoData?.[0];
   const is_group_no_locked = await isPhotoLockedForGroupChange(photo?._id);
 
-  const response = new ApiResponse(
-    200,
-    'Photo Data Fetched Successfully',
-    {
-      ...photo,
-      is_group_no_locked,
-      group_no_lock_message: is_group_no_locked
-        ? PHOTO_GROUP_NO_LOCK_MESSAGE
-        : null,
-    }
-  );
+  const response = new ApiResponse(200, 'Photo Data Fetched Successfully', {
+    ...photo,
+    is_group_no_locked,
+    group_no_lock_message: is_group_no_locked
+      ? PHOTO_GROUP_NO_LOCK_MESSAGE
+      : null,
+  });
   return res.status(200).json(response);
 });
 

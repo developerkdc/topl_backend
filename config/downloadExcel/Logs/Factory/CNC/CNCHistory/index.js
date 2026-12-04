@@ -188,9 +188,19 @@ export const createFactoryCNCHistoryExcel = async (data, req, res) => {
         owner_name: order.owner_name ?? '',
         order_no: order.order_no ?? '',
         item_no: orderItemDet.item_no ?? '',
-        series_product: order.series_product ?? '',
+        series_product:
+          cnc.product_type ||
+          cnc.cnc_done_details?.product_type ||
+          press.product_type ||
+          order.series_product ||
+          cnc.order_details?.series_product ||
+          '',
         group_no: groupDet.group_no ?? '',
-        photo_no: groupDet.photo_no ?? '',
+        photo_no:
+          groupDet.photo_no ||
+          issue.grouping_details?.photo_no ||
+          orderItemDet.photo_number ||
+          '',
         item_name: groupDet.item_name ?? '',
         item_sub_category: groupDet.item_sub_category_name ?? '',
         length: press.length ?? '',

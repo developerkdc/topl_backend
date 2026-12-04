@@ -233,6 +233,7 @@ class Issue_For_Factory {
             isEditable: false,
             updated_by: this.userDetails?._id,
             issued_date: this.issued_date,
+            issue_status: this.add_to_factory,
           },
         },
         { session: this.session }

@@ -1512,7 +1512,7 @@ const aggregateOrderFlowTables = async ({ fromDate, toDate, filters = {} }) => {
         ? 'Cancelled'
         : dispatchStatus === 'Completed'
           ? 'Closed'
-          : '-';
+          : 'Pending';
 
       return {
         productCategory: row?.productCategory || ORDER_TABLE_SOURCES.find((source) => source.key === key)?.label || key,
