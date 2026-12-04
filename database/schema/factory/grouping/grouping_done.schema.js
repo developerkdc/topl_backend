@@ -246,6 +246,44 @@ const grouping_done_items_details_schema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    damaged_from_item_id: {
+      type: mongoose.Schema.Types.ObjectId,
+      default: null,
+    },
+    damage_entries: {
+      type: [
+        new mongoose.Schema(
+          {
+            no_of_sheets: {
+              type: Number,
+              required: [true, 'Damage no of sheets is required'],
+            },
+            sqm: {
+              type: Number,
+              required: [true, 'Damage sqm is required'],
+            },
+            amount: {
+              type: Number,
+              required: [true, 'Damage amount is required'],
+            },
+            issued_date: {
+              type: Date,
+              default: null,
+            },
+            created_by: {
+              type: mongoose.Schema.Types.ObjectId,
+              required: [true, 'Created By is required'],
+            },
+            updated_by: {
+              type: mongoose.Schema.Types.ObjectId,
+              required: [true, 'Updated By is required'],
+            },
+          },
+          { timestamps: true }
+        ),
+      ],
+      default: [],
+    },
     amount: {
       type: Number,
       default: 0,

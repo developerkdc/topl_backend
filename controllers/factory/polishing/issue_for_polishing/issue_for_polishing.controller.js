@@ -542,6 +542,7 @@ export const download_excel_issued_for_polishing = catchAsync(
       ...filterData,
       ...search_query,
       is_polishing_done: false,
+      "available_details.no_of_sheets": { $ne: 0 },
     };
 
     const aggCreatedByLookup = {

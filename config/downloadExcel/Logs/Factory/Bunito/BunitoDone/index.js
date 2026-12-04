@@ -118,6 +118,7 @@ export const createFactoryBunitoDoneExcel = async (newData, req, res) => {
       { header: 'Sr. No', key: 'sr_no', width: 8 },
       { header: 'Issued From', key: 'issued_from', width: 18 },
       { header: 'Issued For', key: 'issued_for', width: 15 },
+      // { header: 'Issue Status', key: 'issue_status', width: 15 },
       { header: 'Product Type', key: 'product_type', width: 15 },
       { header: 'Photo No', key: 'photo_no', width: 12 },
       { header: 'Group No', key: 'group_no', width: 12 },
@@ -148,7 +149,7 @@ export const createFactoryBunitoDoneExcel = async (newData, req, res) => {
       { header: 'Customer Name', key: 'customer_name', width: 20 },
       { header: 'Order No', key: 'order_no', width: 12 },
       { header: 'Item No', key: 'item_no', width: 12 },
-      { header: 'Series Product', key: 'series_product', width: 15 },
+      // { header: 'Series Product', key: 'series_product', width: 15 },
 
       { header: 'Available Sheets', key: 'available_sheets', width: 15 },
       { header: 'Available SQM', key: 'available_sqm', width: 14 },
@@ -166,12 +167,18 @@ export const createFactoryBunitoDoneExcel = async (newData, req, res) => {
 
     const rows = Object.values(newData ?? {});
 
+    const unwrapDoc = val =>
+      (Array.isArray(val) ? val[0] : val) ?? {};
+
     rows.forEach(item => {
-      const issue = item.issue_for_bunito_details ?? {};
+      const issue = unwrapDoc(item.issue_for_bunito_details);
+      const bunitoHistory = unwrapDoc(item.bunito_history_details);
       const pressing = issue.pressing_details ?? {};
       const order = issue.order_details ?? {};
       const orderItem = issue.order_item_details ?? {};
-      const consumed = issue.pressing_done_consumed_items_details ?? [];
+      const consumed = Array.isArray(issue.pressing_done_consumed_items_details)
+        ? issue.pressing_done_consumed_items_details
+        : [];
       const group = consumed?.[0]?.group_details?.[0] ?? {};
 
 
@@ -187,14 +194,23 @@ export const createFactoryBunitoDoneExcel = async (newData, req, res) => {
 
 
       const toDate = d => (d ? new Date(d).toLocaleDateString() : '');
+      // const issueStatus =
+      //   item.issue_status
+      //   ?? bunitoHistory.issue_status
+      //   ?? '';
 
       worksheet.addRow({
 
         sr_no: item.sr_no,
         issued_from: issue.issued_from ?? '',
         issued_for: issue.issued_for ?? '',
+        // issue_status: issueStatus,
         product_type: pressing.product_type ?? '',
-        photo_no: group.photo_no ?? '',
+        photo_no:
+          group.photo_no
+          ?? issue.grouping_details?.photo_no
+          ?? orderItem.photo_number
+          ?? '',
         group_no: pressing.group_no ?? '',
         base_items: baseItems,
         item_sub_category: group.item_sub_category_name ?? '',
@@ -225,7 +241,7 @@ export const createFactoryBunitoDoneExcel = async (newData, req, res) => {
         customer_name: order.owner_name ?? '',
         order_no: order.order_no ?? '',
         item_no: orderItem.item_no ?? '',
-        series_product: order.series_product ?? '',
+        // series_product: order.series_product ?? '',
 
         available_sheets: item.available_details?.no_of_sheets ?? '',
         available_sqm: item.available_details?.sqm ?? '',

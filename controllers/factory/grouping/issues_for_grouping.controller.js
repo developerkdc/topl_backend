@@ -1219,7 +1219,6 @@ export const download_excel_factory_grouping_details = catchAsync(
         [sortBy]: sort === 'desc' ? -1 : 1,
       },
     };
-    console.log(agg_sort);
     const agg_skip = {
       $skip: (parseInt(page) - 1) * parseInt(limit),
     };
@@ -1231,6 +1230,8 @@ export const download_excel_factory_grouping_details = catchAsync(
       issueForGroupingViewFlattenFields,
       agg_match,
       agg_sort,
+      agg_skip,
+      agg_limit,
     ];
 
     const result =

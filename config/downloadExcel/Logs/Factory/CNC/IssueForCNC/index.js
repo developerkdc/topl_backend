@@ -182,7 +182,7 @@ export const createFactoryIssueForCNCExcel = async (newData, req, res) => {
       const available = item.available_details || {};
       const createdUser = item.created_user_details || {};
       const updatedUser = item.updated_user_details || {};
-
+      const groupingDet = item.grouping_details || {};
       const createdName = `${createdUser.user_name || createdUser.first_name || ''}`.trim();
       const updatedName = `${updatedUser.user_name || updatedUser.first_name || ''}`.trim();
 
@@ -199,8 +199,7 @@ export const createFactoryIssueForCNCExcel = async (newData, req, res) => {
         series_product: order.series_product || '',
 
         group_no: groupDet.group_no || '',
-        photo_no: groupDet.photo_no || '',
-
+        photo_no: itemDet.photo_number || groupingDet.photo_no || '',
         length: pressing.length || '',
         width: pressing.width || '',
         thickness: pressing.thickness || '',

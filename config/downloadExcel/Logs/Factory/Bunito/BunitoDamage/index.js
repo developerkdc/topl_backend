@@ -124,7 +124,7 @@ export const createFactoryBunitoDamageExcel = async (newData, req, res) => {
       { header: 'Sr. No', key: 'sr_no', width: 8 },
       { header: 'Issued From', key: 'issued_from', width: 15 },
       { header: 'Issued For', key: 'issued_for', width: 15 },
-      { header: 'Issue Status', key: 'issue_status', width: 15 },
+      // { header: 'Issue Status', key: 'issue_status', width: 15 },
       { header: 'Product Type', key: 'product_type', width: 15 },
       { header: 'Photo No', key: 'photo_no', width: 12 },
       { header: 'Group No', key: 'group_no', width: 12 },
@@ -147,7 +147,7 @@ export const createFactoryBunitoDamageExcel = async (newData, req, res) => {
       /* 🆕  listing‑only order fields --------------------------------- */
       { header: 'Order Date', key: 'order_date', width: 18 },
       { header: 'Item No', key: 'item_no', width: 12 },
-      { header: 'Series Product', key: 'series_product', width: 18 },
+      // { header: 'Series Product', key: 'series_product', width: 18 },
 
       
       { header: 'Pressing Length', key: 'pressing_length', width: 15 },
@@ -168,32 +168,39 @@ export const createFactoryBunitoDamageExcel = async (newData, req, res) => {
     worksheet.getRow(1).eachCell(c => (c.font = { bold: true }));
 
 
+    const unwrapDoc = val =>
+      (Array.isArray(val) ? val[0] : val) ?? {};
+
     for (const item of Object.values(newData ?? {})) {
-      const damage = item;                           // top‑level
-      const bunitoDone = item.bunito_done_details ?? {};
-      const issue = item.issue_for_bunito_details ?? {};
+      const damage = item;
+      const bunitoDone = unwrapDoc(item.bunito_done_details);
+      const bunitoHistory = unwrapDoc(item.bunito_history_details);
+      const issue = unwrapDoc(item.issue_for_bunito_details);
       const pressing = issue.pressing_details ?? {};
       const order = issue.order_details ?? {};
       const orderItem = issue.order_item_details ?? {};
-      const consumed = issue.pressing_done_consumed_items_details ?? [];
+      const consumed = Array.isArray(issue.pressing_done_consumed_items_details)
+        ? issue.pressing_done_consumed_items_details
+        : [];
       const firstGroup = consumed?.[0]?.group_details?.[0] ?? {};
 
-      
       const baseItems = consumed.flatMap(c => c.base_details?.map(b => b.item_name) ?? []);
       const faceItems = consumed.flatMap(c => c.face_details?.map(f => f.item_name) ?? []);
       const groupItems = consumed.flatMap(c => c.group_details?.map(g => g.item_name) ?? []);
 
-      
       const toDate = d => (d ? new Date(d).toLocaleDateString() : '');
 
       worksheet.addRow({
-        
         sr_no: damage.sr_no,
         issued_from: issue.issued_from ?? '',
         issued_for: issue.issued_for ?? '',
-        issue_status: damage.issue_status ?? '',
+        // issue_status: damage.issue_status ?? bunitoDone.issue_status ?? bunitoHistory.issue_status ?? '',
         product_type: pressing.product_type ?? '',
-        photo_no: firstGroup.photo_no ?? '',
+        photo_no:
+          firstGroup.photo_no
+          ?? issue.grouping_details?.photo_no
+          ?? orderItem.photo_number
+          ?? '',
         group_no: pressing.group_no ?? '',
         item_name: firstGroup.item_name ?? '',
         item_sub_category: firstGroup.item_sub_category_name ?? '',
@@ -211,23 +218,19 @@ export const createFactoryBunitoDamageExcel = async (newData, req, res) => {
         order_category: order.order_category ?? '',
         customer_name: order.owner_name ?? '',
 
-        
         order_date: toDate(order.orderDate),
         item_no: orderItem.item_no ?? '',
-        series_product: order.series_product ?? '',
-
+        // series_product: order.series_product ?? '',
 
         pressing_length: pressing.length ?? '',
         pressing_width: pressing.width ?? '',
         pressing_thickness: pressing.thickness ?? '',
 
-        
         flow_process: (pressing.flow_process ?? []).join(', '),
         base_items: baseItems.join(', '),
-        face_items: faceItems.join(', '),
+        face_items: (faceItems.length ? faceItems : groupItems).join(', '),
         group_items: groupItems.join(', '),
 
-       
         created_by: damage.created_by?.user_name ?? '',
         updated_by: damage.updated_by?.user_name ?? '',
       });

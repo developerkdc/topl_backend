@@ -28,7 +28,12 @@ import moment from 'moment';
 import axios from 'axios';
 import transporterModel from '../../database/schema/masters/transporter.schema.js';
 import vehicleModel from '../../database/schema/masters/vehicle.js';
-import { getEwayPincode, getEwayStateCode, getStateCode, getStateCodeAsString } from '../../utils/stateCode.js';
+import {
+  getEwayPincode,
+  getEwayStateCode,
+  getStateCode,
+  getStateCodeAsString,
+} from '../../utils/stateCode.js';
 import { EwayBillHeaderVariable } from '../../middlewares/ewaybillAuth.middleware.js';
 import errorCodeMapForEwayBill from './errorCodeMapForEwayBill.js';
 import approval_dispatch_model from '../../database/schema/dispatch/approval/approval.dispatch.schema.js';
@@ -40,7 +45,7 @@ import UnitModel from '../../database/schema/masters/unit.schema.js';
 // import { logTally } from '../../utils/tally-utils/loggerHelper.js';
 import { XMLParser } from 'fast-xml-parser';
 
-const OTHER_HSN_CODE = "440139"; // wood hsn code(other)
+const OTHER_HSN_CODE = '440139'; // wood hsn code(other)
 
 const order_items_models = {
   [order_category.raw]: RawOrderItemDetailsModel,
@@ -158,6 +163,7 @@ export const load_packing_details = catchAsync(async (req, res, next) => {
               product_category: 1,
               rate_per_sqm: 1,
               sales_item_name: 1,
+              alternate_sales_item_name: 1,
               photo_no: 1,
               rate: 1,
             },
@@ -238,49 +244,60 @@ export const load_packing_details = catchAsync(async (req, res, next) => {
   const aggGstandHsn = [
     {
       $lookup: {
-        from: "item_categories",
-        let: { ptype: "$product_type" },
+        from: 'item_categories',
+        let: { ptype: '$product_type' },
         pipeline: [
           {
             $match: {
               $expr: {
                 $eq: [
-                  "$category",
+                  '$category',
                   {
                     $switch: {
                       branches: [
-                        { case: { $eq: ["$$ptype", "DRESSING_FACTORY"] }, then: "VENEER" },
-                        { case: { $eq: ["$$ptype", "CROSSCUTTING"] }, then: "LOG" },
-                        { case: { $eq: ["$$ptype", "GROUPING_FACTORY"] }, then: "VENEER" },
-                        { case: { $eq: ["$$ptype", "FLITCHING_FACTORY"] }, then: "FLITCH" }
+                        {
+                          case: { $eq: ['$$ptype', 'DRESSING_FACTORY'] },
+                          then: 'VENEER',
+                        },
+                        {
+                          case: { $eq: ['$$ptype', 'CROSSCUTTING'] },
+                          then: 'LOG',
+                        },
+                        {
+                          case: { $eq: ['$$ptype', 'GROUPING_FACTORY'] },
+                          then: 'VENEER',
+                        },
+                        {
+                          case: { $eq: ['$$ptype', 'FLITCHING_FACTORY'] },
+                          then: 'FLITCH',
+                        },
                       ],
-                      default: "$$ptype" // fallback: match same as product_type
-                    }
-                  }
-                ]
-              }
-            }
+                      default: '$$ptype', // fallback: match same as product_type
+                    },
+                  },
+                ],
+              },
+            },
           },
           {
             $project: {
               gst_percentage: 1,
               product_hsn_code: 1,
               calculate_unit: 1,
-              category: 1
-            }
-          }
+              category: 1,
+            },
+          },
         ],
-        as: "item_category_gst_details"
-      }
+        as: 'item_category_gst_details',
+      },
     },
     {
       $unwind: {
-        path: "$item_category_gst_details",
-        preserveNullAndEmptyArrays: true
-      }
-    }
+        path: '$item_category_gst_details',
+        preserveNullAndEmptyArrays: true,
+      },
+    },
   ];
-
 
   const fetch_packing_items_details = await packing_done_items_model.aggregate([
     aggMatchPackingDetails,
@@ -574,8 +591,16 @@ export const edit_dispatch_details = catchAsync(async (req, res, next) => {
     if (!fetch_dipsatch_details) {
       throw new ApiError('Dispatch details not found', StatusCodes.NOT_FOUND);
     }
-    if ([dispatch_status.cancelled, dispatch_status?.irn_generated]?.includes(fetch_dipsatch_details?.dispatch_status) && fetch_dipsatch_details?.irn_number !== null) {
-      throw new ApiError('Unable to edit the dispatch details once irn number is generated', StatusCodes.BAD_REQUEST);
+    if (
+      [dispatch_status.cancelled, dispatch_status?.irn_generated]?.includes(
+        fetch_dipsatch_details?.dispatch_status
+      ) &&
+      fetch_dipsatch_details?.irn_number !== null
+    ) {
+      throw new ApiError(
+        'Unable to edit the dispatch details once irn number is generated',
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     const fetch_dispatch_items_details = await dispatchItemsModel
@@ -706,7 +731,9 @@ export const edit_dispatch_details = catchAsync(async (req, res, next) => {
       const dispatch_items_data = dispatch_items_details.map((items) => {
         items.dispatch_id = update_dispatch_details_data?._id;
         items.invoice_no = update_dispatch_details_data?.invoice_no;
-        items.created_by = items.created_by ? items.created_by : userDetails?._id;
+        items.created_by = items.created_by
+          ? items.created_by
+          : userDetails?._id;
         items.updated_by = userDetails?._id;
         items.createdAt = items.createdAt ? items.createdAt : new Date();
         items.updatedAt = new Date();
@@ -933,13 +960,13 @@ export const edit_dispatch_details = catchAsync(async (req, res, next) => {
       },
       created_by: fetch_dipsatch_details?.created_by,
       updated_by: userDetails?._id,
-
     };
 
-    const [add_approval_dispatch_done_deatils_result] = await approval_dispatch_model.create(
-      [updated_approval_dispatch_details_payload],
-      { session }
-    );
+    const [add_approval_dispatch_done_deatils_result] =
+      await approval_dispatch_model.create(
+        [updated_approval_dispatch_details_payload],
+        { session }
+      );
 
     if (!add_approval_dispatch_done_deatils_result) {
       throw new ApiError(
@@ -973,17 +1000,20 @@ export const edit_dispatch_details = catchAsync(async (req, res, next) => {
     }
 
     const updated_item_details = dispatch_items_details?.map((item) => {
-      const { dispatch_item_id, createdAt, updatedAt, ...rest_item_details } = item;
+      const { dispatch_item_id, createdAt, updatedAt, ...rest_item_details } =
+        item;
       return {
         ...rest_item_details,
         approval_dispatch_id: add_approval_dispatch_done_deatils_result?.id,
-        dispatch_id: add_approval_dispatch_done_deatils_result?.approval_dispatch_id,
-        approval_dispatch_item_id: dispatch_item_id ?? new mongoose.Types.ObjectId(),
+        dispatch_id:
+          add_approval_dispatch_done_deatils_result?.approval_dispatch_id,
+        approval_dispatch_item_id:
+          dispatch_item_id ?? new mongoose.Types.ObjectId(),
         invoice_no: add_approval_dispatch_done_deatils_result?.invoice_no,
         created_by: item.created_by ? item?.created_by : userDetails?._id,
         updated_by: userDetails?._id,
         createdAt: createdAt ?? new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
       };
     });
 
@@ -1009,7 +1039,7 @@ export const edit_dispatch_details = catchAsync(async (req, res, next) => {
         dispatch_item_details: add_approval_dispatch_items_result,
       }
     );
-    await session.commitTransaction()
+    await session.commitTransaction();
     return res.status(StatusCodes.OK).json(response);
   } catch (error) {
     await session.abortTransaction();
@@ -1628,9 +1658,9 @@ export const fetch_all_dispatch_details = catchAsync(async (req, res, next) => {
     $sort:
       sortBy === 'invoice_no'
         ? {
-          invoice_sort_key: sort === 'desc' ? -1 : 1,
-          invoice_no: sort === 'desc' ? -1 : 1,
-        }
+            invoice_sort_key: sort === 'desc' ? -1 : 1,
+            invoice_no: sort === 'desc' ? -1 : 1,
+          }
         : { [sortBy]: sort === 'desc' ? -1 : 1 },
   };
 
@@ -1700,7 +1730,6 @@ export const fetch_all_dispatch_items_details = catchAsync(
       numbers,
       arrayField = [],
     } = req.body?.searchFields || {};
-
 
     const filter = req.body?.filter;
 
@@ -1818,7 +1847,6 @@ export const fetch_all_dispatch_items_details = catchAsync(
       $limit: parseInt(limit),
     };
 
-
     const list_aggregate = [
       // match_common_query,
       aggLookupDispatchDetails,
@@ -1881,7 +1909,7 @@ export const packing_done_dropdown = catchAsync(async (req, res, next) => {
 
   const match = {
     customer_id: mongoose.Types.ObjectId.createFromHexString(customer_id),
-    "approval_status.sendForApproval.status": { $ne: true }
+    'approval_status.sendForApproval.status': { $ne: true },
   };
 
   if (order_category && order_category.length > 0) {
@@ -2011,12 +2039,12 @@ export const generate_irn_no = catchAsync(async (req, res, next) => {
     LglNm: 'TURAKHIA OVERSEAS PVT. LTD.',
     ...(bill_from_address?.address && bill_from_address.address.length > 100
       ? {
-        Addr1: bill_from_address.address.substring(0, 100),
-        Addr2: bill_from_address.address.substring(100),
-      }
+          Addr1: bill_from_address.address.substring(0, 100),
+          Addr2: bill_from_address.address.substring(100),
+        }
       : {
-        Addr1: bill_from_address?.address,
-      }),
+          Addr1: bill_from_address?.address,
+        }),
     Loc: bill_from_address?.city,
     Pin: bill_from_address?.pincode,
     Stcd: getStateCodeAsString(bill_from_address?.state),
@@ -2031,12 +2059,12 @@ export const generate_irn_no = catchAsync(async (req, res, next) => {
     Pos: getStateCodeAsString(bill_to_address?.state), // Place of supply (state code as string)
     ...(bill_to_address?.address && bill_to_address.address.length > 100
       ? {
-        Addr1: bill_to_address.address.substring(0, 100),
-        Addr2: bill_to_address.address.substring(100),
-      }
+          Addr1: bill_to_address.address.substring(0, 100),
+          Addr2: bill_to_address.address.substring(100),
+        }
       : {
-        Addr1: bill_to_address?.address,
-      }),
+          Addr1: bill_to_address?.address,
+        }),
     Loc: bill_to_address?.city || '',
     Pin: bill_to_address?.pincode || '',
     Stcd: getStateCodeAsString(bill_to_address?.state),
@@ -2044,14 +2072,15 @@ export const generate_irn_no = catchAsync(async (req, res, next) => {
 
   const DispatchDetails = {
     Nm: 'TURAKHIA OVERSEAS PVT. LTD.',
-    ...(dispatch_from_address?.address && dispatch_from_address.address.length > 100
+    ...(dispatch_from_address?.address &&
+    dispatch_from_address.address.length > 100
       ? {
-        Addr1: dispatch_from_address.address.substring(0, 100),
-        Addr2: dispatch_from_address.address.substring(100),
-      }
+          Addr1: dispatch_from_address.address.substring(0, 100),
+          Addr2: dispatch_from_address.address.substring(100),
+        }
       : {
-        Addr1: dispatch_from_address?.address,
-      }),
+          Addr1: dispatch_from_address?.address,
+        }),
     // "Addr2": "kuvempu layout",
     Loc: dispatch_from_address?.city,
     Pin: dispatch_from_address?.pincode,
@@ -2063,12 +2092,12 @@ export const generate_irn_no = catchAsync(async (req, res, next) => {
     LglNm: dispatch_details?.customer_details?.legal_name || '',
     ...(ship_to_address?.address && ship_to_address.address.length > 100
       ? {
-        Addr1: ship_to_address.address.substring(0, 100),
-        Addr2: ship_to_address.address.substring(100),
-      }
+          Addr1: ship_to_address.address.substring(0, 100),
+          Addr2: ship_to_address.address.substring(100),
+        }
       : {
-        Addr1: ship_to_address?.address,
-      }),
+          Addr1: ship_to_address?.address,
+        }),
     // "Addr2": "kuvempu layout",
     Loc: ship_to_address?.city,
     Pin: ship_to_address?.pincode,
@@ -2092,9 +2121,15 @@ export const generate_irn_no = catchAsync(async (req, res, next) => {
   // Items Formatting
   const itemsArr = dispatch_items.map((item, idx) => {
     const ass_amt = Number((item?.amount - item?.discount_value).toFixed(2));
-    const igstAmt = Number(Number(item?.gst_details?.igst_amount || 0).toFixed(2));
-    const sgstAmt = Number(Number(item?.gst_details?.sgst_amount || 0).toFixed(2));
-    const cgstAmt = Number(Number(item?.gst_details?.cgst_amount || 0).toFixed(2));
+    const igstAmt = Number(
+      Number(item?.gst_details?.igst_amount || 0).toFixed(2)
+    );
+    const sgstAmt = Number(
+      Number(item?.gst_details?.sgst_amount || 0).toFixed(2)
+    );
+    const cgstAmt = Number(
+      Number(item?.gst_details?.cgst_amount || 0).toFixed(2)
+    );
 
     const unit = item?.calculate_unit;
     //find this unit in unit master to get symbolic name
@@ -2105,7 +2140,9 @@ export const generate_irn_no = catchAsync(async (req, res, next) => {
       IsServc: 'N',
       PrdDesc: item?.product_category || item?.item_name,
       HsnCd: `${item?.hsn_number}`,
-      Qty: Number(item?.qty) || Number(item?.new_sqm || item?.sqm || item?.cbm || item?.cmt || 0),
+      Qty:
+        Number(item?.qty) ||
+        Number(item?.new_sqm || item?.sqm || item?.cbm || item?.cmt || 0),
       Unit: unitSymbolicName,
       UnitPrice: Number(Number(item?.rate || 0).toFixed(2)),
       TotAmt: Number((item?.amount || 0).toFixed(2)),
@@ -2197,19 +2234,19 @@ export const generate_irn_no = catchAsync(async (req, res, next) => {
   const TotInvVal = itemsArr.reduce((acc, i) => acc + i.TotItemVal, 0);
 
   const irnBody = {
-    'Version': '1.1',
-    'TranDtls': {
-      'TaxSch': 'GST',
-      'SupTyp': dispatch_details?.supp_type,
+    Version: '1.1',
+    TranDtls: {
+      TaxSch: 'GST',
+      SupTyp: dispatch_details?.supp_type,
       // EcmGstin:"24AAACT5636N1Z2"
     },
-    'DocDtls': docDtls,
-    'SellerDtls': sellerDetails,
-    'BuyerDtls': buyerDetails,
-    'DispDtls': DispatchDetails,
-    'ShipDtls': ShipToDetails,
-    'ItemList': itemsArr,
-    'ValDtls': {
+    DocDtls: docDtls,
+    SellerDtls: sellerDetails,
+    BuyerDtls: buyerDetails,
+    DispDtls: DispatchDetails,
+    ShipDtls: ShipToDetails,
+    ItemList: itemsArr,
+    ValDtls: {
       AssVal: Number(AssVal.toFixed(2)),
       CgstVal: Number(CgstVal.toFixed(2)),
       SgstVal: Number(SgstVal.toFixed(2)),
@@ -2313,11 +2350,15 @@ export const generate_irn_no = catchAsync(async (req, res, next) => {
   //     }
   // }
   console.log('irnBody', irnBody, 'irnBody');
-  console.log('irnHeader', {
-    ...EInvoiceHeaderVariable,
-    'auth-token': authToken,
-    'Content-Type': 'application/json',
-  }, 'irnHeader');
+  console.log(
+    'irnHeader',
+    {
+      ...EInvoiceHeaderVariable,
+      'auth-token': authToken,
+      'Content-Type': 'application/json',
+    },
+    'irnHeader'
+  );
 
   let irnResponse;
 
@@ -2337,7 +2378,6 @@ export const generate_irn_no = catchAsync(async (req, res, next) => {
 
     // console.log('RAW IRP RESPONSE:', irnResponse);
     console.log('RAW IRP RESPONSE DATA:', irnResponse.data);
-
   } catch (error) {
     console.error('IRP ERROR STATUS:', error.response?.status);
     console.error('IRP ERROR DATA:', error.response?.data);
@@ -2356,7 +2396,9 @@ export const generate_irn_no = catchAsync(async (req, res, next) => {
       irp: irnResponse?.data?.irp,
       qr_code_link: (() => {
         const existingLinks = dispatch_details?.qr_code_link || [];
-        const idx = existingLinks.findIndex(link => link?.name === 'irn_number');
+        const idx = existingLinks.findIndex(
+          (link) => link?.name === 'irn_number'
+        );
         if (idx !== -1) {
           // If exists, update url for irn_number
           return existingLinks.map((link, i) =>
@@ -2366,10 +2408,13 @@ export const generate_irn_no = catchAsync(async (req, res, next) => {
           );
         } else {
           // Else, add new
-          return [...existingLinks, { name: 'irn_number', url: irnResponse?.data?.data?.SignedQRCode }];
+          return [
+            ...existingLinks,
+            { name: 'irn_number', url: irnResponse?.data?.data?.SignedQRCode },
+          ];
         }
       })(),
-      irn_status: 'CREATED'
+      irn_status: 'CREATED',
     };
     await dispatchModel.updateOne(
       { _id: dispatch_details._id },
@@ -2379,7 +2424,9 @@ export const generate_irn_no = catchAsync(async (req, res, next) => {
     // Extracting error details from irnResponse and throwing an error
     let errorMessage = 'Unknown error occurred';
 
-    const statusDescArr = irnResponse.data.status_desc ? JSON.parse(irnResponse.data.status_desc) : irnResponse.data.status_desc;
+    const statusDescArr = irnResponse.data.status_desc
+      ? JSON.parse(irnResponse.data.status_desc)
+      : irnResponse.data.status_desc;
     if (Array.isArray(statusDescArr) && statusDescArr.length > 0) {
       errorMessage = statusDescArr[0]?.ErrorMessage || errorMessage;
     }
@@ -2405,10 +2452,7 @@ export const irn_no_payload = catchAsync(async (req, res, next) => {
   const dispatch_details = await dispatchModel.findById(dispatch_id);
 
   if (!dispatch_details) {
-    throw new ApiError(
-      'Dispatch details not found',
-      StatusCodes.NOT_FOUND
-    );
+    throw new ApiError('Dispatch details not found', StatusCodes.NOT_FOUND);
   }
 
   const dispatch_items = await dispatchItemsModel.find({ dispatch_id });
@@ -2435,15 +2479,14 @@ export const irn_no_payload = catchAsync(async (req, res, next) => {
   const sellerDetails = {
     Gstin: bill_from_address?.gst_number,
     LglNm: 'TURAKHIA OVERSEAS PVT. LTD.',
-    ...(bill_from_address?.address &&
-      bill_from_address.address.length > 100
+    ...(bill_from_address?.address && bill_from_address.address.length > 100
       ? {
-        Addr1: bill_from_address.address.substring(0, 100),
-        Addr2: bill_from_address.address.substring(100),
-      }
+          Addr1: bill_from_address.address.substring(0, 100),
+          Addr2: bill_from_address.address.substring(100),
+        }
       : {
-        Addr1: bill_from_address?.address,
-      }),
+          Addr1: bill_from_address?.address,
+        }),
     Loc: bill_from_address?.city,
     Pin: bill_from_address?.pincode,
     Stcd: getStateCodeAsString(bill_from_address?.state),
@@ -2453,15 +2496,14 @@ export const irn_no_payload = catchAsync(async (req, res, next) => {
     Gstin: dispatch_details?.customer_details?.gst_number || '',
     LglNm: dispatch_details?.customer_details?.legal_name || '',
     Pos: getStateCodeAsString(bill_to_address?.state),
-    ...(bill_to_address?.address &&
-      bill_to_address.address.length > 100
+    ...(bill_to_address?.address && bill_to_address.address.length > 100
       ? {
-        Addr1: bill_to_address.address.substring(0, 100),
-        Addr2: bill_to_address.address.substring(100),
-      }
+          Addr1: bill_to_address.address.substring(0, 100),
+          Addr2: bill_to_address.address.substring(100),
+        }
       : {
-        Addr1: bill_to_address?.address,
-      }),
+          Addr1: bill_to_address?.address,
+        }),
     Loc: bill_to_address?.city || '',
     Pin: bill_to_address?.pincode || '',
     Stcd: getStateCodeAsString(bill_to_address?.state),
@@ -2470,14 +2512,14 @@ export const irn_no_payload = catchAsync(async (req, res, next) => {
   const DispatchDetails = {
     Nm: 'TURAKHIA OVERSEAS PVT. LTD.',
     ...(dispatch_from_address?.address &&
-      dispatch_from_address.address.length > 100
+    dispatch_from_address.address.length > 100
       ? {
-        Addr1: dispatch_from_address.address.substring(0, 100),
-        Addr2: dispatch_from_address.address.substring(100),
-      }
+          Addr1: dispatch_from_address.address.substring(0, 100),
+          Addr2: dispatch_from_address.address.substring(100),
+        }
       : {
-        Addr1: dispatch_from_address?.address,
-      }),
+          Addr1: dispatch_from_address?.address,
+        }),
     Loc: dispatch_from_address?.city,
     Pin: dispatch_from_address?.pincode,
     Stcd: getStateCodeAsString(dispatch_from_address?.state),
@@ -2486,15 +2528,14 @@ export const irn_no_payload = catchAsync(async (req, res, next) => {
   const ShipToDetails = {
     Nm: dispatch_details?.customer_details?.legal_name || '',
     LglNm: dispatch_details?.customer_details?.legal_name || '',
-    ...(ship_to_address?.address &&
-      ship_to_address.address.length > 100
+    ...(ship_to_address?.address && ship_to_address.address.length > 100
       ? {
-        Addr1: ship_to_address.address.substring(0, 100),
-        Addr2: ship_to_address.address.substring(100),
-      }
+          Addr1: ship_to_address.address.substring(0, 100),
+          Addr2: ship_to_address.address.substring(100),
+        }
       : {
-        Addr1: ship_to_address?.address,
-      }),
+          Addr1: ship_to_address?.address,
+        }),
     Loc: ship_to_address?.city,
     Pin: ship_to_address?.pincode,
     Stcd: getStateCodeAsString(ship_to_address?.state),
@@ -2503,9 +2544,7 @@ export const irn_no_payload = catchAsync(async (req, res, next) => {
   const docDtls = {
     Typ: 'INV',
     No: dispatch_details.invoice_no || '00000',
-    Dt: formatDateToDDMMYYYY(
-      dispatch_details.invoice_date_time
-    ),
+    Dt: formatDateToDDMMYYYY(dispatch_details.invoice_date_time),
   };
 
   const all_units = await UnitModel.find({});
@@ -2515,9 +2554,7 @@ export const irn_no_payload = catchAsync(async (req, res, next) => {
   }, {});
 
   const itemsArr = dispatch_items.map((item, idx) => {
-    const ass_amt = Number(
-      (item.amount - item.discount_value).toFixed(2)
-    );
+    const ass_amt = Number((item.amount - item.discount_value).toFixed(2));
 
     return {
       SlNo: String(idx + 1),
@@ -2526,40 +2563,17 @@ export const irn_no_payload = catchAsync(async (req, res, next) => {
       HsnCd: `${item.hsn_number}`,
       Qty:
         Number(item.qty) ||
-        Number(
-          item.new_sqm ||
-          item.sqm ||
-          item.cbm ||
-          item.cmt ||
-          0
-        ),
-      Unit:
-        unit_map[item.calculate_unit] || 'OTH',
-      UnitPrice: Number(
-        Number(item.rate || 0).toFixed(2)
-      ),
-      TotAmt: Number(
-        (item.amount || 0).toFixed(2)
-      ),
-      Discount: Number(
-        Number(item.discount_value || 0).toFixed(2)
-      ),
+        Number(item.new_sqm || item.sqm || item.cbm || item.cmt || 0),
+      Unit: unit_map[item.calculate_unit] || 'OTH',
+      UnitPrice: Number(Number(item.rate || 0).toFixed(2)),
+      TotAmt: Number((item.amount || 0).toFixed(2)),
+      Discount: Number(Number(item.discount_value || 0).toFixed(2)),
       AssAmt: ass_amt,
-      GstRt: Number(
-        item.gst_details?.gst_percentage || 0
-      ),
-      IgstAmt: Number(
-        item.gst_details?.igst_amount || 0
-      ),
-      SgstAmt: Number(
-        item.gst_details?.sgst_amount || 0
-      ),
-      CgstAmt: Number(
-        item.gst_details?.cgst_amount || 0
-      ),
-      TotItemVal: Number(
-        Number(item.final_row_amount || 0).toFixed(2)
-      ),
+      GstRt: Number(item.gst_details?.gst_percentage || 0),
+      IgstAmt: Number(item.gst_details?.igst_amount || 0),
+      SgstAmt: Number(item.gst_details?.sgst_amount || 0),
+      CgstAmt: Number(item.gst_details?.cgst_amount || 0),
+      TotItemVal: Number(Number(item.final_row_amount || 0).toFixed(2)),
     };
   });
 
@@ -2567,23 +2581,13 @@ export const irn_no_payload = catchAsync(async (req, res, next) => {
   const frt = dispatch_details?.freight_details || {};
   const oth = dispatch_details?.other_amount_details || {};
 
-  const pushChargeRow = (
-    slNo,
-    prdDesc,
-    assAmt,
-    gstRt,
-    igst,
-    cgst,
-    sgst
-  ) => {
+  const pushChargeRow = (slNo, prdDesc, assAmt, gstRt, igst, cgst, sgst) => {
     const ass = Number(Number(assAmt || 0).toFixed(2));
     const igstR = Number(Number(igst || 0).toFixed(2));
     const cgstR = Number(Number(cgst || 0).toFixed(2));
     const sgstR = Number(Number(sgst || 0).toFixed(2));
 
-    const totItemVal = Number(
-      (ass + igstR + cgstR + sgstR).toFixed(2)
-    );
+    const totItemVal = Number((ass + igstR + cgstR + sgstR).toFixed(2));
 
     itemsArr.push({
       SlNo: String(slNo),
@@ -2648,30 +2652,15 @@ export const irn_no_payload = catchAsync(async (req, res, next) => {
     );
   }
 
-  const AssVal = itemsArr.reduce(
-    (acc, i) => acc + i.AssAmt,
-    0
-  );
+  const AssVal = itemsArr.reduce((acc, i) => acc + i.AssAmt, 0);
 
-  const CgstVal = itemsArr.reduce(
-    (acc, i) => acc + i.CgstAmt,
-    0
-  );
+  const CgstVal = itemsArr.reduce((acc, i) => acc + i.CgstAmt, 0);
 
-  const SgstVal = itemsArr.reduce(
-    (acc, i) => acc + i.SgstAmt,
-    0
-  );
+  const SgstVal = itemsArr.reduce((acc, i) => acc + i.SgstAmt, 0);
 
-  const IgstVal = itemsArr.reduce(
-    (acc, i) => acc + i.IgstAmt,
-    0
-  );
+  const IgstVal = itemsArr.reduce((acc, i) => acc + i.IgstAmt, 0);
 
-  const TotInvVal = itemsArr.reduce(
-    (acc, i) => acc + i.TotItemVal,
-    0
-  );
+  const TotInvVal = itemsArr.reduce((acc, i) => acc + i.TotItemVal, 0);
 
   const irnBody = {
     Version: '1.1',
@@ -2742,7 +2731,9 @@ export const get_irn_by_doc = catchAsync(async (req, res, next) => {
       irp: irnResponse?.data?.irp,
       qr_code_link: (() => {
         const existingLinks = dispatch_details?.qr_code_link || [];
-        const idx = existingLinks.findIndex(link => link?.name === 'irn_number');
+        const idx = existingLinks.findIndex(
+          (link) => link?.name === 'irn_number'
+        );
         if (idx !== -1) {
           // If exists, update url for irn_number
           return existingLinks.map((link, i) =>
@@ -2752,10 +2743,14 @@ export const get_irn_by_doc = catchAsync(async (req, res, next) => {
           );
         } else {
           // Else, add new
-          return [...existingLinks, { name: 'irn_number', url: irnResponse?.data?.data?.SignedQRCode }];
+          return [
+            ...existingLinks,
+            { name: 'irn_number', url: irnResponse?.data?.data?.SignedQRCode },
+          ];
         }
       })(),
-      irn_status: irnResponse?.data?.data?.Status === 'ACT' ? 'CREATED' : 'CANCELLED'
+      irn_status:
+        irnResponse?.data?.data?.Status === 'ACT' ? 'CREATED' : 'CANCELLED',
     };
     await dispatchModel.updateOne(
       { _id: dispatch_details._id },
@@ -2765,7 +2760,9 @@ export const get_irn_by_doc = catchAsync(async (req, res, next) => {
     // Extracting error details from irnResponse and throwing an error
     let errorMessage = 'Unknown error occurred';
 
-    const statusDescArr = irnResponse.data.status_desc ? JSON.parse(irnResponse.data.status_desc) : irnResponse.data.status_desc;
+    const statusDescArr = irnResponse.data.status_desc
+      ? JSON.parse(irnResponse.data.status_desc)
+      : irnResponse.data.status_desc;
     if (Array.isArray(statusDescArr) && statusDescArr.length > 0) {
       errorMessage = statusDescArr[0]?.ErrorMessage || errorMessage;
     }
@@ -2830,7 +2827,9 @@ export const cancel_irn_no = catchAsync(async (req, res, next) => {
     // Extracting error details from irnResponse and throwing an error
     let errorMessage = 'Unknown error occurred';
 
-    const statusDescArr = irnResponse.data.status_desc ? JSON.parse(irnResponse.data.status_desc) : irnResponse.data.status_desc;
+    const statusDescArr = irnResponse.data.status_desc
+      ? JSON.parse(irnResponse.data.status_desc)
+      : irnResponse.data.status_desc;
     if (Array.isArray(statusDescArr) && statusDescArr.length > 0) {
       errorMessage = statusDescArr[0]?.ErrorMessage || errorMessage;
     }
@@ -3002,7 +3001,11 @@ export const generate_ewaybill_using_irn_no = catchAsync(
         },
       }
     );
-    console.log('Eway Bill Response:', ewayBillResponse.data, 'Eway Bill Response');
+    console.log(
+      'Eway Bill Response:',
+      ewayBillResponse.data,
+      'Eway Bill Response'
+    );
 
     if (ewayBillResponse?.data?.status_cd === '1') {
       // Update dispatch details with IRN number and IRP
@@ -3010,7 +3013,7 @@ export const generate_ewaybill_using_irn_no = catchAsync(
         eway_bill_no: ewayBillResponse?.data?.data?.EwbNo,
         eway_bill_date: ewayBillResponse?.data?.data?.EwbDt,
         eway_bill_valid_upto: ewayBillResponse?.data?.data?.EwbValidUpto,
-        eway_bill_status: 'CREATED'
+        eway_bill_status: 'CREATED',
       };
       await dispatchModel.updateOne(
         { _id: dispatch_details._id },
@@ -3020,7 +3023,9 @@ export const generate_ewaybill_using_irn_no = catchAsync(
       // Extracting error details from ewayBillResponse and throwing an error
       let errorMessage = 'Unknown error occurred';
 
-      const statusDescArr = ewayBillResponse.data.status_desc ? JSON.parse(ewayBillResponse.data.status_desc) : ewayBillResponse.data.status_desc;
+      const statusDescArr = ewayBillResponse.data.status_desc
+        ? JSON.parse(ewayBillResponse.data.status_desc)
+        : ewayBillResponse.data.status_desc;
       if (Array.isArray(statusDescArr) && statusDescArr.length > 0) {
         errorMessage = statusDescArr[0]?.ErrorMessage || errorMessage;
       }
@@ -3040,8 +3045,6 @@ export const generate_ewaybill_using_irn_no = catchAsync(
     });
   }
 );
-
-
 
 //===============EwayBill Apis=======================
 export const generate_ewaybill = catchAsync(async (req, res, next) => {
@@ -3128,18 +3131,18 @@ export const generate_ewaybill = catchAsync(async (req, res, next) => {
     fromTrdName: 'TURAKHIA OVERSEAS PVT. LTD.',
     fromAddr1:
       dispatch_from_address?.address &&
-        dispatch_from_address.address.length > 50
+      dispatch_from_address.address.length > 50
         ? dispatch_from_address.address.slice(0, 50)
         : dispatch_from_address?.address || '',
     fromAddr2:
       dispatch_from_address?.address &&
-        dispatch_from_address.address.length > 50
+      dispatch_from_address.address.length > 50
         ? dispatch_from_address.address.slice(50)
         : '',
     fromPlace: dispatch_from_address?.city || '',
     fromPincode: getEwayPincode(dispatch_from_address),
-    fromStateCode: getEwayStateCode(dispatch_from_address, "BILL"),
-    actFromStateCode: getEwayStateCode(dispatch_from_address, "BILL"),
+    fromStateCode: getEwayStateCode(dispatch_from_address, 'BILL'),
+    actFromStateCode: getEwayStateCode(dispatch_from_address, 'BILL'),
 
     dispatchFromGSTIN: dispatch_from_address?.gst_number,
     dispatchFromTradeName: 'TURAKHIA OVERSEAS PVT. LTD.',
@@ -3157,8 +3160,8 @@ export const generate_ewaybill = catchAsync(async (req, res, next) => {
         : '',
     toPlace: ship_to_address?.city || '',
     toPincode: getEwayPincode(ship_to_address),
-    toStateCode: getEwayStateCode(ship_to_address, "SHIP"),
-    actToStateCode: getEwayStateCode(ship_to_address, "SHIP"),
+    toStateCode: getEwayStateCode(ship_to_address, 'SHIP'),
+    actToStateCode: getEwayStateCode(ship_to_address, 'SHIP'),
 
     shipToGSTIN: dispatch_details?.customer_details?.gst_number || '',
     shipToTradeName: dispatch_details?.customer_details?.legal_name || '',
@@ -3206,7 +3209,7 @@ export const generate_ewaybill = catchAsync(async (req, res, next) => {
         const unit = item?.calculate_unit;
         const unitSymbolicName = unit_map[unit] || 'OTH';
         return {
-          hsnCode: Number(item?.hsn_number) || Number(OTHER_HSN_CODE),   // wood hsn code(other)
+          hsnCode: Number(item?.hsn_number) || Number(OTHER_HSN_CODE), // wood hsn code(other)
           productName: item?.product_category || '',
           productDesc: item?.sales_item_name || item?.product_category,
           quantity: item?.new_sqm || item?.sqm || item?.cbm || item?.cmt || 0,
@@ -3496,18 +3499,18 @@ export const ewaybill_payload = catchAsync(async (req, res, next) => {
     fromTrdName: 'TURAKHIA OVERSEAS PVT. LTD.',
     fromAddr1:
       dispatch_from_address?.address &&
-        dispatch_from_address.address.length > 50
+      dispatch_from_address.address.length > 50
         ? dispatch_from_address.address.slice(0, 50)
         : dispatch_from_address?.address || '',
     fromAddr2:
       dispatch_from_address?.address &&
-        dispatch_from_address.address.length > 50
+      dispatch_from_address.address.length > 50
         ? dispatch_from_address.address.slice(50)
         : '',
     fromPlace: dispatch_from_address?.city || '',
     fromPincode: getEwayPincode(dispatch_from_address),
-    fromStateCode: getEwayStateCode(dispatch_from_address, "BILL"),
-    actFromStateCode: getEwayStateCode(dispatch_from_address, "BILL"),
+    fromStateCode: getEwayStateCode(dispatch_from_address, 'BILL'),
+    actFromStateCode: getEwayStateCode(dispatch_from_address, 'BILL'),
 
     dispatchFromGSTIN: dispatch_from_address?.gst_number,
     dispatchFromTradeName: 'TURAKHIA OVERSEAS PVT. LTD.',
@@ -3525,8 +3528,8 @@ export const ewaybill_payload = catchAsync(async (req, res, next) => {
         : '',
     toPlace: ship_to_address?.city || '',
     toPincode: getEwayPincode(ship_to_address),
-    toStateCode: getEwayStateCode(ship_to_address, "SHIP"),
-    actToStateCode: getEwayStateCode(ship_to_address, "SHIP"),
+    toStateCode: getEwayStateCode(ship_to_address, 'SHIP'),
+    actToStateCode: getEwayStateCode(ship_to_address, 'SHIP'),
 
     shipToGSTIN: dispatch_details?.customer_details?.gst_number || '',
     shipToTradeName: dispatch_details?.customer_details?.legal_name || '',
@@ -3574,7 +3577,7 @@ export const ewaybill_payload = catchAsync(async (req, res, next) => {
         const unit = item?.calculate_unit;
         const unitSymbolicName = unit_map[unit] || 'OTH';
         return {
-          hsnCode: Number(item?.hsn_number) || Number(OTHER_HSN_CODE),   // wood hsn code(other)
+          hsnCode: Number(item?.hsn_number) || Number(OTHER_HSN_CODE), // wood hsn code(other)
           productName: item?.product_category || '',
           productDesc: item?.sales_item_name || item?.product_category,
           quantity: item?.new_sqm || item?.sqm || item?.cbm || item?.cmt || 0,
@@ -3770,7 +3773,7 @@ export const cancel_ewaybill = catchAsync(async (req, res, next) => {
               if (parsed?.errorCodes) {
                 errorCode = parsed.errorCodes.split(',')[0]?.trim();
               }
-            } catch (e) { }
+            } catch (e) {}
             const errorCodeMap = {};
             for (const errorObj of errorCodeMapForEwayBill) {
               errorCodeMap[errorObj.errorCode] = errorObj.errorDesc;
@@ -3835,8 +3838,12 @@ export const get_ewaybill_details = catchAsync(async (req, res, next) => {
     // Update dispatch details with IRN number and IRP
     const updatedDispatchData = {
       eway_bill_no: getEwayBillResponse?.data?.data?.ewayBillNo,
-      eway_bill_date: parseGovEwayDate(getEwayBillResponse?.data?.data?.ewayBillDate),
-      eway_bill_valid_upto: parseGovEwayDate(getEwayBillResponse?.data?.data?.validUpto),
+      eway_bill_date: parseGovEwayDate(
+        getEwayBillResponse?.data?.data?.ewayBillDate
+      ),
+      eway_bill_valid_upto: parseGovEwayDate(
+        getEwayBillResponse?.data?.data?.validUpto
+      ),
       // eway_bill_status: 'CREATED'
     };
     await dispatchModel.updateOne(
@@ -3860,7 +3867,7 @@ export const get_ewaybill_details = catchAsync(async (req, res, next) => {
           if (parsed?.errorCodes) {
             errorCode = String(parsed.errorCodes).split(',')[0]?.trim();
           }
-        } catch (e) { }
+        } catch (e) {}
         const errorCodeMap = {};
         for (const errorObj of errorCodeMapForEwayBill) {
           errorCodeMap[errorObj.errorCode] = errorObj.errorDesc;
@@ -4031,19 +4038,25 @@ export const update_ewaybill_transporter = catchAsync(
       const resData = ewayBillUpdateTransporterResponse?.data;
 
       if (resData?.error?.message) {
-        const message = typeof resData.error.message === 'string' ? resData.error.message : String(resData.error.message);
+        const message =
+          typeof resData.error.message === 'string'
+            ? resData.error.message
+            : String(resData.error.message);
         if (/^\{.*errorCodes.*\}$/.test(message)) {
           let errorCode = null;
           try {
             const parsed = JSON.parse(message);
-            if (parsed?.errorCodes) errorCode = String(parsed.errorCodes).split(',')[0]?.trim();
-          } catch (e) { }
+            if (parsed?.errorCodes)
+              errorCode = String(parsed.errorCodes).split(',')[0]?.trim();
+          } catch (e) {}
           const errorCodeMap = {};
           for (const errorObj of errorCodeMapForEwayBill) {
             errorCodeMap[errorObj.errorCode] = errorObj.errorDesc;
           }
-          if (errorCode && errorCodeMap[errorCode]) errorMessage = errorCodeMap[errorCode];
-          else if (errorCode) errorMessage = `Eway Bill API Error. Error Code: ${errorCode}`;
+          if (errorCode && errorCodeMap[errorCode])
+            errorMessage = errorCodeMap[errorCode];
+          else if (errorCode)
+            errorMessage = `Eway Bill API Error. Error Code: ${errorCode}`;
           else errorMessage = message;
         } else {
           errorMessage = message;
@@ -4057,7 +4070,7 @@ export const update_ewaybill_transporter = catchAsync(
               errorMessage = statusDescArr[0]?.ErrorMessage || errorMessage;
             }
           }
-        } catch { }
+        } catch {}
       }
 
       throw new ApiError(
@@ -4075,7 +4088,6 @@ export const update_ewaybill_transporter = catchAsync(
     });
   }
 );
-
 
 export const update_ewaybill_partB = catchAsync(async (req, res, next) => {
   const bodyData = req.body;
@@ -4133,32 +4145,43 @@ export const update_ewaybill_partB = catchAsync(async (req, res, next) => {
 
   if (updateEwaybillPartBResponse?.data?.status_cd === '1') {
     // Update dispatch details with Part-B payload
-    const TRANSPORT_MODE_MAP = { '1': 'Road', '2': 'Rail', '3': 'Air' };
+    const TRANSPORT_MODE_MAP = { 1: 'Road', 2: 'Rail', 3: 'Air' };
 
     if (bodyData?.transDocDate != null) {
       dispatch_details.trans_doc_date = moment(bodyData.transDocDate).toDate();
     }
     if (bodyData?.transDocNo != null) {
-      dispatch_details.trans_doc_no = String(bodyData.transDocNo).trim().toUpperCase();
+      dispatch_details.trans_doc_no = String(bodyData.transDocNo)
+        .trim()
+        .toUpperCase();
     }
     if (bodyData?.transMode != null) {
       dispatch_details.transport_mode = {
         id: String(bodyData.transMode),
-        value: TRANSPORT_MODE_MAP[bodyData.transMode] ?? String(bodyData.transMode),
+        value:
+          TRANSPORT_MODE_MAP[bodyData.transMode] ?? String(bodyData.transMode),
       };
     }
     if (bodyData?.fromPlace != null || bodyData?.fromState != null) {
       const fromAddr = dispatch_details?.address?.dispatch_from_address
-        ? { ...(dispatch_details.address.dispatch_from_address.toObject?.() ?? dispatch_details.address.dispatch_from_address) }
+        ? {
+            ...(dispatch_details.address.dispatch_from_address.toObject?.() ??
+              dispatch_details.address.dispatch_from_address),
+          }
         : {};
-      if (bodyData.fromPlace != null) fromAddr.address = String(bodyData.fromPlace).toUpperCase();
-      if (bodyData.fromState != null) fromAddr.state = String(bodyData.fromState).trim();
+      if (bodyData.fromPlace != null)
+        fromAddr.address = String(bodyData.fromPlace).toUpperCase();
+      if (bodyData.fromState != null)
+        fromAddr.state = String(bodyData.fromState).trim();
       dispatch_details.address = dispatch_details.address ?? {};
       dispatch_details.address.dispatch_from_address = fromAddr;
     }
 
-    const newVehicleNo = bodyData?.vehicleNo ? String(bodyData.vehicleNo).trim().toUpperCase() : null;
-    const currentVehicleNo = dispatch_details?.vehicle_details?.[0]?.vehicle_number
+    const newVehicleNo = bodyData?.vehicleNo
+      ? String(bodyData.vehicleNo).trim().toUpperCase()
+      : null;
+    const currentVehicleNo = dispatch_details?.vehicle_details?.[0]
+      ?.vehicle_number
       ? String(dispatch_details.vehicle_details[0].vehicle_number).toUpperCase()
       : null;
 
@@ -4170,7 +4193,9 @@ export const update_ewaybill_partB = catchAsync(async (req, res, next) => {
       });
 
       if (!vehicleDoc) {
-        const oldVehicle = await vehicleModel.findById(dispatch_details.vehicle_id);
+        const oldVehicle = await vehicleModel.findById(
+          dispatch_details.vehicle_id
+        );
         if (!oldVehicle) {
           throw new ApiError(
             'Existing vehicle not found. Cannot create new vehicle record.',
@@ -4184,7 +4209,9 @@ export const update_ewaybill_partB = catchAsync(async (req, res, next) => {
             StatusCodes.BAD_REQUEST
           );
         }
-        const maxResult = await vehicleModel.aggregate([{ $group: { _id: null, max: { $max: '$sr_no' } } }]);
+        const maxResult = await vehicleModel.aggregate([
+          { $group: { _id: null, max: { $max: '$sr_no' } } },
+        ]);
         const maxSrNo = maxResult?.length > 0 ? maxResult[0].max + 1 : 1;
         const oldPlain = oldVehicle.toObject();
         delete oldPlain._id;
@@ -4201,7 +4228,9 @@ export const update_ewaybill_partB = catchAsync(async (req, res, next) => {
       }
 
       dispatch_details.vehicle_id = vehicleDoc._id;
-      dispatch_details.vehicle_details = [vehicleDoc.toObject?.() ?? vehicleDoc];
+      dispatch_details.vehicle_details = [
+        vehicleDoc.toObject?.() ?? vehicleDoc,
+      ];
     }
 
     dispatch_details.is_part_b = true;
@@ -4212,19 +4241,25 @@ export const update_ewaybill_partB = catchAsync(async (req, res, next) => {
     const resData = updateEwaybillPartBResponse?.data;
 
     if (resData?.error?.message) {
-      const message = typeof resData.error.message === 'string' ? resData.error.message : String(resData.error.message);
+      const message =
+        typeof resData.error.message === 'string'
+          ? resData.error.message
+          : String(resData.error.message);
       if (/^\{.*errorCodes.*\}$/.test(message)) {
         let errorCode = null;
         try {
           const parsed = JSON.parse(message);
-          if (parsed?.errorCodes) errorCode = String(parsed.errorCodes).split(',')[0]?.trim();
-        } catch (e) { }
+          if (parsed?.errorCodes)
+            errorCode = String(parsed.errorCodes).split(',')[0]?.trim();
+        } catch (e) {}
         const errorCodeMap = {};
         for (const errorObj of errorCodeMapForEwayBill) {
           errorCodeMap[errorObj.errorCode] = errorObj.errorDesc;
         }
-        if (errorCode && errorCodeMap[errorCode]) errorMessage = errorCodeMap[errorCode];
-        else if (errorCode) errorMessage = `Eway Bill API Error. Error Code: ${errorCode}`;
+        if (errorCode && errorCodeMap[errorCode])
+          errorMessage = errorCodeMap[errorCode];
+        else if (errorCode)
+          errorMessage = `Eway Bill API Error. Error Code: ${errorCode}`;
         else errorMessage = message;
       } else {
         errorMessage = message;
@@ -4238,16 +4273,24 @@ export const update_ewaybill_partB = catchAsync(async (req, res, next) => {
             errorMessage = statusDescArr[0]?.ErrorMessage || errorMessage;
           }
         }
-      } catch { }
+      } catch {}
     }
 
-    console.log('Eway Bill Part-B Response', updateEwaybillPartBResponse, 'Eway Bill Part-B Response');
+    console.log(
+      'Eway Bill Part-B Response',
+      updateEwaybillPartBResponse,
+      'Eway Bill Part-B Response'
+    );
     throw new ApiError(
       `Eway Bill Part-B Update Failed. Error : ${errorMessage}`,
       StatusCodes.BAD_REQUEST
     );
   }
-  console.log('Eway Bill Part-B Response', updateEwaybillPartBResponse, 'Eway Bill Part-B Response');
+  console.log(
+    'Eway Bill Part-B Response',
+    updateEwaybillPartBResponse,
+    'Eway Bill Part-B Response'
+  );
   // Optionally: req.body.irnBody = irnBody
 
   return res.status(200).json({
@@ -4453,7 +4496,8 @@ export const fetch_purchase_history = catchAsync(async (req, res) => {
                       },
                       itemName: '$$item',
                       salesItemName: '$$item',
-                      productCategory: '$dispatch_items_details.product_category',
+                      productCategory:
+                        '$dispatch_items_details.product_category',
                     },
                   },
                 },
@@ -4643,7 +4687,11 @@ export const fetch_packing_details_by_customer_id = catchAsync(
     } = req.body;
 
     for (let field of ['fromDate', 'toDate', 'maximumRows']) {
-      if (req.body[field] === undefined || req.body[field] === null || req.body[field] === '') {
+      if (
+        req.body[field] === undefined ||
+        req.body[field] === null ||
+        req.body[field] === ''
+      ) {
         throw new ApiError(`${field} is required`, StatusCodes.BAD_REQUEST);
       }
     }
@@ -4805,7 +4853,7 @@ export const dispatch_tally = catchAsync(async (req, res, next) => {
   try {
     const { id } = req.params;
     if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({ error: "Invalid ID" });
+      return res.status(400).json({ error: 'Invalid ID' });
     }
     const pipeline = [
       {
@@ -4819,26 +4867,27 @@ export const dispatch_tally = catchAsync(async (req, res, next) => {
           localField: '_id',
           foreignField: 'dispatch_id',
           as: 'dispatch_items_details',
-        }
-      }
+        },
+      },
     ];
     const result = await dispatchModel.aggregate(pipeline);
     const dispatch = result[0];
-    if (!dispatch) return res.status(404).json({ error: "Dispatch not found" });
+    if (!dispatch) return res.status(404).json({ error: 'Dispatch not found' });
 
     // Group items by category and aggregate totals
     const groupedItemsAgg = {};
     const labelMap = {
-      "DRESSING_FACTORY": "VENEER",
-      "GROUPING_FACTORY": "VENEER",
-      "CROSSCUTTING": "CROSSCUTTING",
-      "FLITCHING_FACTORY": "FLITCH",
-      "OTHER_GOODS": "STORE",
-      "FLEECE_PAPER": "FLEECE PAPER",
+      DRESSING_FACTORY: 'VENEER',
+      GROUPING_FACTORY: 'VENEER',
+      CROSSCUTTING: 'CROSSCUTTING',
+      FLITCHING_FACTORY: 'FLITCH',
+      OTHER_GOODS: 'STORE',
+      FLEECE_PAPER: 'FLEECE PAPER',
     };
 
     (dispatch.dispatch_items_details || []).forEach((item) => {
-      const groupName = labelMap[item.product_category] || item.product_category || "Others";
+      const groupName =
+        labelMap[item.product_category] || item.product_category || 'Others';
 
       if (!groupedItemsAgg[groupName]) {
         groupedItemsAgg[groupName] = {
@@ -4848,12 +4897,18 @@ export const dispatch_tally = catchAsync(async (req, res, next) => {
           cbm: 0,
           cmt: 0,
           amount: 0,
-          calculate_unit: item.calculate_unit || "Nos",
-          rate: 0
+          calculate_unit: item.calculate_unit || 'Nos',
+          rate: 0,
         };
       }
 
-      groupedItemsAgg[groupName].quantity += Number(item.quantity || item.no_of_sheets || item.no_of_leaves || item.number_of_rolls || 0);
+      groupedItemsAgg[groupName].quantity += Number(
+        item.quantity ||
+          item.no_of_sheets ||
+          item.no_of_leaves ||
+          item.number_of_rolls ||
+          0
+      );
       groupedItemsAgg[groupName].sqm += Number(item.sqm || 0);
       groupedItemsAgg[groupName].cbm += Number(item.cbm || 0);
       groupedItemsAgg[groupName].cmt += Number(item.cmt || 0);
@@ -4861,33 +4916,43 @@ export const dispatch_tally = catchAsync(async (req, res, next) => {
     });
 
     // Replace items with aggregated categories
-    dispatch.dispatch_items_details = Object.values(groupedItemsAgg).map(it => {
-      const totalQty = Number(it.sqm || it.cbm || it.cmt || it.quantity || 0);
-      it.rate = totalQty > 0 ? it.amount / totalQty : 0;
-      return it;
-    });
+    dispatch.dispatch_items_details = Object.values(groupedItemsAgg).map(
+      (it) => {
+        const totalQty = Number(it.sqm || it.cbm || it.cmt || it.quantity || 0);
+        it.rate = totalQty > 0 ? it.amount / totalQty : 0;
+        return it;
+      }
+    );
 
-    const unitNames = dispatch.dispatch_items_details.map(i => i.calculate_unit).filter(Boolean);
-    const units = await UnitModel.find({ unit_name: { $in: unitNames } }).lean();
+    const unitNames = dispatch.dispatch_items_details
+      .map((i) => i.calculate_unit)
+      .filter(Boolean);
+    const units = await UnitModel.find({
+      unit_name: { $in: unitNames },
+    }).lean();
     const unitMap = {};
-    units.forEach(u => { unitMap[u.unit_name] = u.unit_symbolic_name; });
-    dispatch.dispatch_items_details = dispatch.dispatch_items_details.map(item => ({
-      ...item,
-      calculate_unit: unitMap[item.calculate_unit] || item.calculate_unit,
-    }));
+    units.forEach((u) => {
+      unitMap[u.unit_name] = u.unit_symbolic_name;
+    });
+    dispatch.dispatch_items_details = dispatch.dispatch_items_details.map(
+      (item) => ({
+        ...item,
+        calculate_unit: unitMap[item.calculate_unit] || item.calculate_unit,
+      })
+    );
 
     const xml = DispatchJSONtoXML(dispatch);
     // console.log("xml: ", xml);
     // console.log("stuff: ", dispatch);
-    if (!xml)
-      return res.status(500).json({ error: "XML generation failed" });
+    if (!xml) return res.status(500).json({ error: 'XML generation failed' });
 
     const response = await sendToTally(xml);
     // console.log("Raw Tally Response:", response);
     const parser = new XMLParser();
     const parsed = parser.parse(response);
 
-    const msg = parsed?.message ||
+    const msg =
+      parsed?.message ||
       parsed?.RESPONSE ||
       parsed?.ENVELOPE?.BODY?.IMPORTDATA?.RESPONSE ||
       parsed?.ENVELOPE?.BODY?.DATA?.IMPORTDATA?.RESPONSE || // Keep as fallback
@@ -4896,15 +4961,17 @@ export const dispatch_tally = catchAsync(async (req, res, next) => {
     // Transform Tally error messages for better readability
     if (msg?.LINEERROR && typeof msg.LINEERROR === 'string') {
       const errorMapping = {
-        "VENEER": "VENEER",
-        "CROSSCUTTING": "CROSSCUTTING",
-        "FLITCH": "FLITCH",
-        "STORE": "STORE",
-        "FLEECE PAPER": "FLEECE PAPER",
+        VENEER: 'VENEER',
+        CROSSCUTTING: 'CROSSCUTTING',
+        FLITCH: 'FLITCH',
+        STORE: 'STORE',
+        'FLEECE PAPER': 'FLEECE PAPER',
       };
 
       for (const [tallyName, displayName] of Object.entries(errorMapping)) {
-        if (msg.LINEERROR.includes(`Stock Item '${tallyName}' does not exist!`)) {
+        if (
+          msg.LINEERROR.includes(`Stock Item '${tallyName}' does not exist!`)
+        ) {
           msg.LINEERROR = `Stock Item ${displayName} does not exist!`;
           break;
         }
@@ -4917,18 +4984,19 @@ export const dispatch_tally = catchAsync(async (req, res, next) => {
       id,
       {
         $set: {
-          tally_sync_status: isSuccess ? "SUCCESSFUL" : "FAILED",
+          tally_sync_status: isSuccess ? 'SUCCESSFUL' : 'FAILED',
         },
       },
       { new: true }
     );
     res.status(isSuccess ? 200 : 400).json({
       success: isSuccess,
-      message: isSuccess ? "Invoice pushed to Tally" : (msg?.LINEERROR || "Failed to push to Tally"),
+      message: isSuccess
+        ? 'Invoice pushed to Tally'
+        : msg?.LINEERROR || 'Failed to push to Tally',
       tallyResponse: msg,
     });
   } catch (err) {
     next(err);
   }
 });
-

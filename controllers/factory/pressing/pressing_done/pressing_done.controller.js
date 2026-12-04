@@ -14,6 +14,7 @@ import {
   base_type_constants,
   consumed_from_constants,
   issues_for_status,
+  order_category,
 } from '../../../../database/Utils/constants/constants.js';
 import {
   plywood_inventory_invoice_details,
@@ -1635,6 +1636,10 @@ export const fetch_single_pressing_done_details = catchAsync(
 
     const group_details = await Promise.all(
       (consume_items_details.group_details || []).map(async (group) => {
+        const consumedSheets = Number(group.no_of_sheets || 0);
+        const consumedSqm = Number(group.sqm || 0);
+        const consumedAmount = Number(group.amount || 0);
+
         const [issueForPressing, groupingDetails] = await Promise.all([
           issues_for_pressing_model
             .findById(group.issue_for_pressing_id)
@@ -1646,12 +1651,23 @@ export const fetch_single_pressing_done_details = catchAsync(
             .lean(),
         ]);
 
+        const currentSheets = issueForPressing?.available_details?.no_of_sheets;
+        const currentSqm = issueForPressing?.available_details?.sqm;
+        const currentAmount = issueForPressing?.available_details?.amount;
+
         return {
           ...group,
           photo_no: group.photo_no || groupingDetails?.photo_no || '',
-          available_amount: issueForPressing?.available_details?.amount,
-          available_sheets: issueForPressing?.available_details?.no_of_sheets,
-          available_sqm: issueForPressing?.available_details?.sqm,
+          available_amount:
+            currentAmount != null
+              ? Number(currentAmount) + consumedAmount
+              : consumedAmount,
+          available_sheets:
+            currentSheets != null
+              ? Number(currentSheets) + consumedSheets
+              : consumedSheets,
+          available_sqm:
+            currentSqm != null ? Number(currentSqm) + consumedSqm : consumedSqm,
         };
       })
     );
@@ -1725,13 +1741,65 @@ export const fetch_single_pressing_done_details = catchAsync(
       })
     );
 
+    const face_details = await Promise.all(
+      (consume_items_details.face_details || []).map(async (face) => {
+        const consumedSheets = Number(face.no_of_sheets || 0);
+        const consumedSqm = Number(face.sqm || 0);
+        const consumedAmount = Number(face.amount || 0);
+
+        if (face.consumed_from === consumed_from_constants.inventory) {
+          const item = await face_inventory_items_details
+            .findById(face.consumed_from_item_id)
+            .select('available_sheets available_sqm available_amount')
+            .lean();
+
+          return {
+            ...face,
+            available_sheets:
+              (item?.available_sheets ?? 0) + consumedSheets,
+            available_sqm: (item?.available_sqm ?? 0) + consumedSqm,
+            available_amount: (item?.available_amount ?? 0) + consumedAmount,
+          };
+        }
+
+        return {
+          ...face,
+          available_sheets: consumedSheets,
+          available_sqm: consumedSqm,
+          available_amount: consumedAmount,
+        };
+      })
+    );
+
+    let enrichedPressingDetails = { ...pressing_details };
+
+    if (pressing_details.order_id) {
+      const order = await OrderModel.findById(pressing_details.order_id)
+        .select('order_no order_category')
+        .lean();
+      enrichedPressingDetails.order_no = order?.order_no ?? null;
+    }
+
+    if (pressing_details.order_item_id && pressing_details.order_category) {
+      const orderItemModel =
+        pressing_details.order_category === order_category.decorative
+          ? decorative_order_item_details_model
+          : series_product_order_item_details_model;
+      const orderItem = await orderItemModel
+        .findById(pressing_details.order_item_id)
+        .select('item_no')
+        .lean();
+      enrichedPressingDetails.item_no = orderItem?.item_no ?? null;
+    }
+
     return res.status(StatusCodes.OK).json(
       new ApiResponse(StatusCodes.OK, 'Details fetched successfully', {
-        pressing_details,
+        pressing_details: enrichedPressingDetails,
         consume_items_details: {
           ...consume_items_details,
           group_details,
           base_details,
+          face_details,
         },
       })
     );

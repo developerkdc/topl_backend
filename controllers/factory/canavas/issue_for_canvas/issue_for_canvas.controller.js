@@ -537,7 +537,44 @@ export const download_excel_issued_for_canvas = catchAsync(
       ...filterData,
       ...search_query,
       is_canvas_done: false,
+      'available_details.no_of_sheets': { $ne: 0 },
     };
+
+    const aggCommonMatch = {
+      $match: {
+        'available_details.no_of_sheets': { $ne: 0 },
+      },
+    };
+
+    const orderItems = [
+      {
+        $lookup: {
+          from: 'series_product_order_item_details',
+          localField: 'order_item_id',
+          foreignField: '_id',
+          as: 'series_items',
+        },
+      },
+      {
+        $lookup: {
+          from: 'decorative_order_item_details',
+          localField: 'order_item_id',
+          foreignField: '_id',
+          as: 'decorative_items',
+        },
+      },
+      {
+        $addFields: {
+          order_item_details: {
+            $cond: {
+              if: { $gt: [{ $size: '$series_items' }, 0] },
+              then: { $arrayElemAt: ['$series_items', 0] },
+              else: { $arrayElemAt: ['$decorative_items', 0] },
+            },
+          },
+        },
+      },
+    ];
 
     const aggCreatedByLookup = {
       $lookup: {
@@ -603,22 +640,16 @@ export const download_excel_issued_for_canvas = catchAsync(
         [sortBy]: sort === 'desc' ? -1 : 1,
       },
     };
-    const aggSkip = {
-      $skip: (parseInt(page) - 1) * parseInt(limit),
-    };
-    const aggLimit = {
-      $limit: parseInt(limit),
-    };
 
     const listAggregate = [
+      aggCommonMatch,
       aggCreatedByLookup,
       aggCreatedByUnwind,
       aggUpdatedByLookup,
       aggUpdatedByUnwind,
       aggMatch,
-      // aggSort,
-      // aggSkip,
-      // aggLimit,
+      ...orderItems,
+      aggSort,
     ]; // aggregation pipiline
 
     const data = await issue_for_canvas_view_model.aggregate(listAggregate);

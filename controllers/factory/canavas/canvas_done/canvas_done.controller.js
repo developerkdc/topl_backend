@@ -902,9 +902,9 @@ export const download_excel_canvas_done = catchAsync(async (req, res) => {
     aggUpdatedByLookup,
     aggUpdatedByUnwind,
     aggMatch,
-    // aggSort,
-    // aggSkip,
-    // aggLimit,
+    aggSort,
+    aggSkip,
+    aggLimit,
   ]; // aggregation pipiline
 
   const data = await canvas_done_details_model.aggregate(listAggregate);
@@ -957,13 +957,6 @@ export const download_excel_canvas_history = catchAsync(async (req, res) => {
     ...search_query,
   };
 
-  // Aggregation stage
-  // const aggCommonMatch = {
-  //   $match: {
-  //     'available_details.no_of_sheets': { $gt: 0 },
-  //   },
-  // };
-
   const aggLookUpIssuedDetails = {
     $lookup: {
       from: 'issue_for_canvas_details_view',
@@ -971,6 +964,22 @@ export const download_excel_canvas_history = catchAsync(async (req, res) => {
       foreignField: '_id',
       as: 'issue_for_canvas_details',
     },
+  };
+  const aggLookUpDoneDetails = {
+    $lookup: {
+      from: 'canvas_done_details',
+      localField: 'issued_item_id',
+      foreignField: '_id',
+      as: 'canvas_done_details',
+    },
+  };
+
+  const aggSkip = {
+    $skip: (parseInt(page) - 1) * parseInt(limit),
+  };
+  
+  const aggLimit = {
+    $limit: parseInt(limit),
   };
 
   const aggCreatedByLookup = {
@@ -1021,6 +1030,12 @@ export const download_excel_canvas_history = catchAsync(async (req, res) => {
       preserveNullAndEmptyArrays: true,
     },
   };
+  const aggDoneDetailsUnwind = {
+    $unwind: {
+      path: '$canvas_done_details',
+      preserveNullAndEmptyArrays: true,
+    },
+  };
   const aggUpdatedByUnwind = {
     $unwind: {
       path: '$updated_by',
@@ -1038,20 +1053,55 @@ export const download_excel_canvas_history = catchAsync(async (req, res) => {
       ...match_query,
     },
   };
+
+  const orderItems = [
+    {
+      $lookup: {
+        from: 'orders',
+        localField: 'order_id',
+        foreignField: '_id',
+        as: 'order_details',
+      },
+    },
+    {
+      $lookup: {
+        from: 'series_product_order_item_details',
+        localField: 'order_item_id',
+        foreignField: '_id',
+        as: 'series_items',
+      },
+    },
+    {
+      $lookup: {
+        from: 'decorative_order_item_details',
+        localField: 'order_item_id',
+        foreignField: '_id',
+        as: 'decorative_items',
+      },
+    },
+    {
+      $addFields: {
+        order_item_details: {
+          $cond: {
+            if: { $gt: [{ $size: '$series_items' }, 0] },
+            then: { $arrayElemAt: ['$series_items', 0] },
+            else: { $arrayElemAt: ['$decorative_items', 0] },
+          },
+        },
+        order_details: { $arrayElemAt: ['$order_details', 0] },
+      },
+    },
+  ];
+
   const aggSort = {
     $sort: {
       [sortBy]: sort === 'desc' ? -1 : 1,
     },
   };
-  const aggSkip = {
-    $skip: (parseInt(page) - 1) * parseInt(limit),
-  };
-  const aggLimit = {
-    $limit: parseInt(limit),
-  };
 
   const listAggregate = [
-    // aggCommonMatch,
+    aggLookUpDoneDetails,
+    aggDoneDetailsUnwind,
     aggLookUpIssuedDetails,
     aggIssuedCncDetailsUnwind,
     aggCreatedByLookup,
@@ -1059,6 +1109,7 @@ export const download_excel_canvas_history = catchAsync(async (req, res) => {
     aggUpdatedByLookup,
     aggUpdatedByUnwind,
     aggMatch,
+    ...orderItems,
     aggSort,
     aggSkip,
     aggLimit,
