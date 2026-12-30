@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log
+.env
+.env.*
+.git
+.gitignore
+.github
+Dockerfile
+.dockerignore
+readme.md
+docs
+middlewares/api.log
+public
+upload

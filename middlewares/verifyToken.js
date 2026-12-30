@@ -28,7 +28,10 @@ const Configs = getConfigs();
 
 const AuthMiddleware = async (req, res, next) => {
   try {
-    const token = req.cookies.token;
+    let token = req.cookies.token;
+    if (!token && req.headers.authorization) {
+      token = req.headers.authorization;
+    }
     if (!token) {
       return res.status(401).json({
         result: [],
