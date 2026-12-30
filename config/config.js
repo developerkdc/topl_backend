@@ -1,23 +1,34 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
+const parseCorsOrigins = () => {
+  const base = [
+    'http://localhost:3001',
+    'http://localhost:3002',
+    'http://localhost:3000',
+    'http://localhost:3080',
+    'http://127.0.0.1:3000',
+    'https://topl.kdcstaging.in',
+    'https://kdctopl.kdcstaging.in',
+    'https://topl.dev.metaphi.in',
+    'https://topl.uat.metaphi.in',
+    'http://192.168.1.48:3000',
+    'http://192.168.1.57:2000',
+  ];
+  const extra = (process.env.CORS_EXTRA_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  return [...new Set([...base, ...extra])];
+};
+
 const getConfigs = () => {
   return {
     morgan: {
       logStyle: 'dev',
     },
     cors: {
-      origin: [
-        'http://localhost:3001',
-        'http://localhost:3002',
-        'http://localhost:3000',
-        'https://topl.kdcstaging.in',
-        'https://kdctopl.kdcstaging.in',
-        'https://topl.dev.metaphi.in',
-        'https://topl.uat.metaphi.in',
-        'http://192.168.1.48:3000',
-        'http://192.168.1.57:2000',
-      ],
+      origin: parseCorsOrigins(),
       credentials: true,
     },
     server: {
